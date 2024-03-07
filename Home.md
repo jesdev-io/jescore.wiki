@@ -3,7 +3,8 @@ Welcome to the wiki for:
 **J's Embedded Systems Core: a convenient, dynamic and portable wrapper for FreeRTOS running on embedded systems with a central core unit that makes adding, debugging and abstracting new features easy.**
 
 # About
-Want an **RTOS-driven**, **self-aware**, **dynamic**, **system daemon-like** and **user-centric** core with **native CLI support** for your embedded system? `jes-core` does that: Run multiple jobs concurrently, check and control your system via CLI just like a big-boy OS and test your code like a pro by talking to your MCU directly.
+Want an **RTOS-driven**, **self-aware**, **dynamic**, **system daemon-like** and **user-centric** core with **native CLI support** for your embedded system? `jes-core` does that: Run multiple jobs concurrently, check and control your system via CLI just like a big-boy OS and test your code like a pro by talking to your MCU directly.  
+`jes-core` is a dynamic abstraction library for commonly used FreeRTOS tasks written in C. Its goal is to make development of multitasking procedures easier with more focus on the actual application than the **boring** backend-stuff. `jes-core` does that for you. A second goal is native CLI support: As a huge fan of CLIs, I also want this functionality on my embedded systems, to better interact with the device and to test software without hardware. This way, graphical UI elements become naturally abstracted from the actual process. On a desktop OS, calling `cd folder` is exactly the same as double-clicking on that folder with the cursor, but the second method provides a good-looking UI, then calls `cd folder` by itself. `jes-core` follows a similar philosophy.
 
 ## Check the stats of your program
 ![jescore_stats](https://github.com/jake-is-ESD-protected/jes-core/assets/78532991/ebbf0edd-6bfb-4a9f-9cb8-d39c4d4d8dee)
