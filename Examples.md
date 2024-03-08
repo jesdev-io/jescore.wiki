@@ -8,6 +8,37 @@ Many devices in the realm of media streaming or measurement require a constant s
 Native CLI support enables easy cross-platform unit-testing. Using `pyserial` for python you can send commands to `jes-core` via serial. This way, you can easily test your embedded systems internal calculation processes without being physically present.
 
 # Blinky
+```c
+#include <Arduino.h>
+#include "jescore.h"
+
+#define LED_PIN 4
+
+void led_init(void* p){
+    pinMode(LED_PIN, OUTPUT);
+}
+
+void blink(void* p){
+    static bool act = false;
+    act = !act;
+    while(act){
+        digitalWrite(LED_PIN, HIGH);
+        delay(1000);
+        digitalWrite(LED_PIN, LOW);
+        delay(1000);
+    }
+}
+
+void setup() {
+    jes_init();
+    register_and_launch_job("ledinit", 2048, 1, led_init, false);
+    register_and_launch_job("blink", 2048, 1, blink, true);
+}
+
+void loop() {
+
+}
+```
 
 # CLI-driven FSM
 
