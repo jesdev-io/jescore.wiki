@@ -71,7 +71,7 @@ Use `register_job()` to make one of your functions known to `jes-core`. By regis
 `name`: String name of job as set in `register_job()`.  
 **Returns:** Status. Returns `e_no_err` in case of successful launch.
 
-To launch a job, use `launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`register_and_launch_job()`](#jes_err_t-register_and_launch_job(const-char*-name,-uint32_t-mem_size,-uint8_t-priority,-void-(*function)(void* p),-bool is_loop)).
+To launch a job, use `launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`register_and_launch_job()`](#jes_err_t-register_and_launch_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-bool-is_loop).
 
 ***
 
@@ -103,7 +103,7 @@ If you want to print stuff to terminal and also to stay in line with `jes-core`,
 `pj`: Pointer to job.  
 **Returns:** status, `e_no_err` if OK.
 
-Each job contains a field of fixed memory size, called [`args`](https://github.com/jake-is-ESD-protected/jes-core/wiki/Backend-Documentation#jobs). Its size depends on `[MAX_JOB_ARGS_LEN_BYTE]`(#max_job_args_len_byte). It is normally used to store the CLI arguments passed to that particular job, but there might be cases in which this array may be loaded by a program snippet rather than a user handling the CLI. Use this function to put an arbitrary C-string into that buffer. If the string is too long, the error return will tell you that.
+Each job contains a field of fixed memory size, called [`args`](https://github.com/jake-is-ESD-protected/jes-core/wiki/Backend-Documentation#jobs). Its size depends on [`MAX_JOB_ARGS_LEN_BYTE`](#max_job_args_len_byte). It is normally used to store the CLI arguments passed to that particular job, but there might be cases in which this array may be loaded by a program snippet rather than a user handling the CLI. Use this function to put an arbitrary C-string into that buffer. If the string is too long, the error return will tell you that.
 
 ***
 
@@ -112,7 +112,7 @@ Each job contains a field of fixed memory size, called [`args`](https://github.c
 `pj`: Pointer to job.  
 **Returns:** Pointer to `args` field of the job.
 
-This function returns a pointer to the `args` buffer of the job struct. Since this function is intended to be called from within a job, the memory of the job struct persists, which makes a copy of the arg string redundant. If, however, something goes wrong, this function will return NULL. Use this function to retrieve anything that has been put into the `args` buffer by either [`set_args()`](#set_args) or the CLI.
+This function returns a pointer to the `args` buffer of the job struct. Since this function is intended to be called from within a job, the memory of the job struct persists, which makes a copy of the arg string redundant. If, however, something goes wrong, this function will return NULL. Use this function to retrieve anything that has been put into the `args` buffer by either [`set_args()`](#jes_err_t-set_argschar-s-job_struct_t-pj) or the CLI.
 
 ***
 
@@ -134,7 +134,7 @@ In most use-cases, you might pass the reference to a struct to this parameter, b
 `pj`: Pointer to job.  
 **Returns:** Pointer to `optional` field of the job.  
 
-Use this function to retrieve whatever you put into the `optional` field in your job with [`set_param()`](#set_param). Be careful, this value might be `NULL` in any of these 2 cases:  
+Use this function to retrieve whatever you put into the `optional` field in your job with [`set_param()`](#jes_err_t-set_paramvoid-p-job_struct_t-pj). Be careful, this value might be `NULL` in any of these 2 cases:  
 1. `pj` is `NULL`
 2. you never called `set_param()` with anything other than `NULL`.
 
