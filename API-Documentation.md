@@ -62,7 +62,7 @@ Use `jes_init()` in your `setup()` or any other initialization code. `jes-core` 
 `is_loop`: Flag which describes the lifetime of the job.  
 **Returns:** Status. Returns `e_no_err` in case of successful registration.
 
-Use `register_job()` to make one of your functions known to `jes-core`. By registering it, you append it to the core's list of known jobs and it gets passed to the task scheduler of FreeRTOS. You can give your function a name, which can later be called by the CLI, see [CLI documentation](https://github.com/jake-is-ESD-protected/jes-core/wiki/CLI-Documentation), if you want that. Be sure that your name does not contain whitespaces, because `jes-core` uses those to determine additional arguments in your CLI calls. It also should not be longer than `[MAX_JOB_NAME_LEN_BYTE]`(#max_job_name_len_byte). Start with a generous memory size, as FreeRTOS keeps a limited stack for each of your registered functions. The size is determined by the amount of local or static variables in your function and the depth of its calls, so estimating a good memory size is quite hard. Start larger than you might initially think, and then lower it over time if everything runs as expected. You also have to specify whether your function has an infinite loop or ends at some point. Be sure to set this truthfully, as it may mess with the CLI, if you use that.
+Use `register_job()` to make one of your functions known to `jes-core`. By registering it, you append it to the core's list of known jobs and it gets passed to the task scheduler of FreeRTOS. You can give your function a name, which can later be called by the CLI, see [CLI documentation](https://github.com/jake-is-ESD-protected/jes-core/wiki/CLI-Documentation), if you want that. Be sure that your name does not contain whitespaces, because `jes-core` uses those to determine additional arguments in your CLI calls. It also should not be longer than [`MAX_JOB_NAME_LEN_BYTE`](#max_job_name_len_byte). Start with a generous memory size, as FreeRTOS keeps a limited stack for each of your registered functions. The size is determined by the amount of local or static variables in your function and the depth of its calls, so estimating a good memory size is quite hard. Start larger than you might initially think, and then lower it over time if everything runs as expected. You also have to specify whether your function has an infinite loop or ends at some point. Be sure to set this truthfully, as it may mess with the CLI, if you use that.
 
 ***
 
@@ -71,7 +71,7 @@ Use `register_job()` to make one of your functions known to `jes-core`. By regis
 `name`: String name of job as set in `register_job()`.  
 **Returns:** Status. Returns `e_no_err` in case of successful launch.
 
-To launch a job, use `launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`register_and_launch_job()`](#register_and_launch_job).
+To launch a job, use `launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`register_and_launch_job()`](#jes_err_t-register_and_launch_job(const-char*-name,-uint32_t-mem_size,-uint8_t-priority,-void-(*function)(void* p),-bool is_loop)).
 
 ***
 
