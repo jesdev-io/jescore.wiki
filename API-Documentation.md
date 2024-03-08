@@ -141,13 +141,57 @@ Use this function to retrieve whatever you put into the `optional` field in your
 # Types
 
 ### `job_struct_t`
+The only time you come into contact with the type `job_struct_t` when using the API is when you need to pass it to the setters and getters described above. As mentioned in [`your_function()`](#void-your_functionvoid-p), you never have to use the given pointer to the job's `job_struct_t` directly, you can pass it to one of the setters or getters:
+```c
+void your_function_1(void* p){
+    // retrieve a stored uint32_t value that you saved earlier
+    uint32_t my_val = get_param((job_struct_t*)p);
+}
+```
+If you want to know more about the `job_struct_t` and its role in the backend, see the [backend documentation](https://github.com/jake-is-ESD-protected/jes-core/wiki/Backend-Documentation#jobs). Messing with the struct's values directly may cause problems!
 
 ### `jes_err_t`
+This is the standard return type of most `jes-core` functions. They describe if a function call was successful or failed in one or more ways. The errors are shown below:
+```c
+typedef enum jes_err{
+    e_err_no_err,
+    e_err_mem_null,
+    e_err_is_zero,
+    e_err_param,
+    e_err_peripheral_block,
+    e_err_core_fail,
+    e_err_duplicate,
+    e_err_too_long,
+    e_err_unknown_job,
+    e_err_leading_whitespace,
+}jes_err_t;
+```
+> `e_err_no_err`: No error, everything worked.  
+`e_err_mem_null`: Dynamic memory operation returned `NULL`, out of memory.  
+`e_err_is_zero`: Given value is 0 or `NULL` or a value that should never be 0 is 0 regardless.  
+`e_err_param`: An incorrect parameter was given.  
+`e_err_peripheral_block`: Calling a hardware peripheral failed because it is busy.  
+`e_err_core_fail`: The core dealt with a hard fault.  
+`e_err_duplicate`: A job has been registered twice by accident or a job which can only have one launch at a time has been launched twice.
+`e_err_too_long`: A given string argument is too long. Can be caused by both API and CLI usage.  
+`e_err_unknown_job`: An unregistered job tried to launch. This is typical for typing errors.  
+`e_err_leading_whitespace`: CLI only. A command with a leading whitespace was sent. Whitespaces are used to separate arguments, so this can cause issues.
 
 # Macros
 
 ### `MAX_JOB_NAME_LEN_BYTE`
+This macro is used to allocate a static character buffer in every job struct. The names of your jobs can never be longer than this, and [`register_job()`](#jes_err_t-register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-bool-is_loop) will return `e_err_too_long` in such a case. You can overwrite the default value of 32 bytes by defining `MAX_JOB_NAME_LEN_BYTE` yourself:
+```c
+#define MAX_JOB_NAME_LEN_BYTE 64
+
+void setup(){
+
+}
+void loop(){
+
+}
+```
+This will of course cause every `job_struct_t` to become bigger.  
 
 ### `MAX_JOB_ARGS_LEN_BYTE`
-
-# Tips & Tricks
+Similar to `MAX_JOB_NAME_LEN_BYTE` you can change `MAX_JOB_ARGS_LEN_BYTE`. This is also a static character buffer which holds arguments in string format. Both the [`set_args()`](#jes_err_t-set_argschar-s-job_struct_t-pj) and [`get_args()`](#char-get_argsjob_struct_t-pj) use this buffer as well as any usage of the CLI.
