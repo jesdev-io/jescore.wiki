@@ -164,6 +164,7 @@ typedef enum jes_err{
     e_err_too_long,
     e_err_unknown_job,
     e_err_leading_whitespace,
+    e_err_prohibited
 }jes_err_t;
 ```
 > `e_err_no_err`: No error, everything worked.  
@@ -175,7 +176,8 @@ typedef enum jes_err{
 `e_err_duplicate`: A job has been registered twice by accident or a job which can only have one launch at a time has been launched twice.
 `e_err_too_long`: A given string argument is too long. Can be caused by both API and CLI usage.  
 `e_err_unknown_job`: An unregistered job tried to launch. This is typical for typing errors.  
-`e_err_leading_whitespace`: CLI only. A command with a leading whitespace was sent. Whitespaces are used to separate arguments, so this can cause issues.
+`e_err_leading_whitespace`: CLI only. A command with a leading whitespace was sent. Whitespaces are used to separate arguments, so this can cause issues. 
+`e_err_prohibited`: You tried to call a core job by the API. This is forbidden, as it may crash the system.
 
 # Macros
 
