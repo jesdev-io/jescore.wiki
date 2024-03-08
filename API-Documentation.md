@@ -161,7 +161,8 @@ Same as [`notify_job()`](#void-notify_jobconst-char-name-void-notification) but 
 #### `void* wait_for_notification(void)`
 > **Brief:** Wait for an incoming message.  
 **Returns:** Optional message pointer given in [`notify_job()`](#void-notify_jobconst-char-name-void-notification).
-**Note:** This stalls the calling task but is not blocking. The task is simply suspended from execution until a notification arrives. From there on, the task will resume, regardless of the contents of the optional return notification. However, it can be useful to tell the waiting task what to do next.
+
+This stalls the calling task but is not blocking. The task is simply suspended from execution until a notification arrives. From there on, the task will resume, regardless of the contents of the optional return notification. However, it can be useful to tell the waiting task what to do next.
 
 # Types
 
