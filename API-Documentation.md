@@ -93,7 +93,8 @@ Use this function to combine the two above. This makes sense for all jobs which 
 `s`: String to print.  
 **Returns:** Status. Returns `e_no_err` if OK.
 
-If you want to print stuff to terminal and also to stay in line with `jes-core`, use this function. I can't stop you from using `Serial.print()`, but it will **definitely mess with the CLI** if you are using it! Supported for in-place formatted strings is coming soon. Until then, please use `sprintf()` to format strings and then pass the result to `jesprint()`.
+If you want to print stuff to terminal and also to stay in line with `jes-core`, use this function. I can't stop you from using `Serial.print()`, but it will **definitely mess with the CLI** if you are using it! Supported for in-place formatted strings is coming soon. Until then, please use `sprintf()` to format strings and then pass the result to `jesprint()`.  
+The printing works in batches if used with the CLI, meaning that the CLI will output all messages sent with `jesprint()` in a continuous stream until the job it is being called from ends. If your job is a loop, the CLI won't show prints from it, because that would stall the CLI forever which doesn't make too much sense.
 
 ***
 
