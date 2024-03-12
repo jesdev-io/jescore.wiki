@@ -34,14 +34,7 @@ For other IDEs, you can clone the repo with `git clone https://github.com/jake-i
 # Functions
 
 #### `void your_function(void* p)`
-`jes-core` is all about the user, but you still have to adhere to its rules if you want to use it. For this reason, all functions you intend to run with it have to have the mentioned signature. No return, a single `void*` as parameter, similar to FreeRTOS (you can guess why). However, this parameter `p` is always loaded with the handle to the job which belongs to the function, as it may be useful from within the function. You can get it with a cast, like this:
-```c
-void my_func(void* p){
-   job_struct_t* pj= (job_struct_t*)p;
-   ...
-}
-```
-Why is this useful? Keep reading.
+`jes-core` is all about the user, but you still have to adhere to its rules if you want to use it. For this reason, all functions you intend to run with it have to have the mentioned signature. No return, a single `void*` as parameter, similar to FreeRTOS (you can guess why). However, this parameter `p` is always loaded with the handle to the job which belongs to the function, as it may be useful from within the function, if you know what you are doing, see [Backend documentation](https://github.com/jake-is-ESD-protected/jes-core/wiki/Backend-Documentation). But for most cases, especially for simple jobs, this can be ignored.
 
 ***
 
@@ -160,16 +153,6 @@ Same as [`notify_job()`](#void-notify_jobconst-char-name-void-notification) but 
 This stalls the calling task but is not blocking. The task is simply suspended from execution until a notification arrives. From there on, the task will resume, regardless of the contents of the optional return notification. However, it can be useful to tell the waiting task what to do next.
 
 # Types
-
-### `job_struct_t`
-The only time you come into contact with the type `job_struct_t` when using the API is when you need to pass it to the setters and getters described above. As mentioned in [`your_function()`](#void-your_functionvoid-p), you never have to use the given pointer to the job's `job_struct_t` directly, you can pass it to one of the setters or getters:
-```c
-void your_function_1(void* p){
-    // retrieve a stored uint32_t value that you saved earlier
-    uint32_t my_val = get_param((job_struct_t*)p);
-}
-```
-If you want to know more about the `job_struct_t` and its role in the backend, see the [backend documentation](https://github.com/jake-is-ESD-protected/jes-core/wiki/Backend-Documentation#jobs). Messing with the struct's values directly may cause problems!
 
 ### `jes_err_t`
 This is the standard return type of most `jes-core` functions. They describe if a function call was successful or failed in one or more ways. The errors are shown below:
