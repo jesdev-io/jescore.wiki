@@ -31,6 +31,9 @@ void loop(){
 
 For other IDEs, you can clone the repo with `git clone https://github.com/jake-is-ESD-protected/jes-core` and append the libraries to your Makefile like you would with any other source files.
 
+# CLI installation
+One of the main features of `jes-core` is a tiny, built-in command line interfice leveraging the UART protocol of the MCU. This enables users to interact with their MCU with a serial shell. This serial shell uses a top-level python module in the folder `jescore_cli` in the repository that handles the transmission of commands between the client shell and the MCU. To install it, run `pip install jescore_cli` when inside of the top-level repository folder. This will install the CLI tool and it can then be invoked globally by writing `jescore <command>`. To see that installation worked run `jescore -h` and run `jescore stats` to check if the MCU can be reached and it is running an application with `jes-core` enabled.
+
 # Functions
 
 #### `void your_function(void* p)`
