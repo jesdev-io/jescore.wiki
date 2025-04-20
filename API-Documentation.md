@@ -1,20 +1,20 @@
 # Imports
-`jes-core` is a **C/C++** library built on top of **FreeRTOS**. It is developed in the **PlatformIO** development environment and can be easily integrated into other projects based on that framework:
+`jescore` is a **C/C++** library built on top of **FreeRTOS**. It is developed in the **PlatformIO** development environment and can be easily integrated into other projects based on that framework:
 
 ```ini
 ; platformio.ini:
 [env:my_board]
 ...
 lib_deps = 
-    https://github.com/jake-is-ESD-protected/jes-core
+    https://github.com/jake-is-ESD-protected/jescore
 ```
 
-Right now, `jes-core` supports any board which is compatible with the Arduino FW ports of other FWs. Up until now, it has only been actually tested on a few ESP32s:
+Right now, `jescore` supports any board which is compatible with the Arduino FW ports of other FWs. Up until now, it has only been actually tested on a few ESP32s:
 - ESP32-WROOM
 - ESP32-C3
 - ESP32-S3
 
-You can now import `jes-core`:
+You can now import `jescore`:
 
 ```c++
 // your_project/src/main.cpp
@@ -29,15 +29,15 @@ void loop(){
 }
 ```
 
-For other IDEs, you can clone the repo with `git clone https://github.com/jake-is-ESD-protected/jes-core` and append the libraries to your Makefile like you would with any other source files.
+For other IDEs, you can clone the repo with `git clone https://github.com/jake-is-ESD-protected/jescore` and append the libraries to your Makefile like you would with any other source files.
 
 # CLI installation
-One of the main features of `jes-core` is a tiny, built-in command line interfice leveraging the UART protocol of the MCU. This enables users to interact with their MCU with a serial shell. This serial shell uses a top-level python module in the folder `jescore_cli` in the repository that handles the transmission of commands between the client shell and the MCU. To install it, run `pip install jescore_cli` when inside of the top-level repository folder. This will install the CLI tool and it can then be invoked globally by writing `jescore <command>`. To see that installation worked run `jescore -h` and run `jescore stats` to check if the MCU can be reached and it is running an application with `jes-core` enabled.
+One of the main features of `jescore` is a tiny, built-in command line interfice leveraging the UART protocol of the MCU. This enables users to interact with their MCU with a serial shell. This serial shell uses a top-level python module in the folder `jescore_cli` in the repository that handles the transmission of commands between the client shell and the MCU. To install it, run `pip install jescore_cli` when inside of the top-level repository folder. This will install the CLI tool and it can then be invoked globally by writing `jescore <command>`. To see that installation worked run `jescore -h` and run `jescore stats` to check if the MCU can be reached and it is running an application with `jescore` enabled.
 
 # Functions
 
 #### `void your_function(void* p)`
-`jes-core` is all about the user, but you still have to adhere to its rules if you want to use it. For this reason, all functions you intend to run with it have to have the mentioned signature. No return, a single `void*` as parameter, similar to FreeRTOS (you can guess why). However, this parameter `p` is always loaded with the handle to the job which belongs to the function, as it may be useful from within the function, if you know what you are doing, see [Backend documentation](https://github.com/jake-is-ESD-protected/jes-core/wiki/Backend-Documentation). But for most cases, especially for simple jobs, this can be ignored.
+`jescore` is all about the user, but you still have to adhere to its rules if you want to use it. For this reason, all functions you intend to run with it have to have the mentioned signature. No return, a single `void*` as parameter, similar to FreeRTOS (you can guess why). However, this parameter `p` is always loaded with the handle to the job which belongs to the function, as it may be useful from within the function, if you know what you are doing, see [Backend documentation](https://github.com/jake-is-ESD-protected/jescore/wiki/Backend-Documentation). But for most cases, especially for simple jobs, this can be ignored.
 
 ***
 
@@ -45,7 +45,7 @@ One of the main features of `jes-core` is a tiny, built-in command line interfic
 > **Brief:** Start the core and all of its abilities.  
 **Returns:** Status. Returns `e_no_err` in case of successful launch.
 
-Use `jes_init()` in your `setup()` or any other initialization code. `jes-core` needs dynamic memory and will tell you if not enough is available. Be sure to **always** check the return value of `jes_err_t`! The error types are explained in [`jes_err_t`](#jes_err_t).
+Use `jes_init()` in your `setup()` or any other initialization code. `jescore` needs dynamic memory and will tell you if not enough is available. Be sure to **always** check the return value of `jes_err_t`! The error types are explained in [`jes_err_t`](#jes_err_t).
 
 ***
 
@@ -58,7 +58,7 @@ Use `jes_init()` in your `setup()` or any other initialization code. `jes-core` 
 `is_loop`: Flag which describes the lifetime of the job.  
 **Returns:** Status. Returns `e_no_err` in case of successful registration.
 
-Use `register_job()` to make one of your functions known to `jes-core`. By registering it, you append it to the core's list of known jobs and it gets passed to the task scheduler of FreeRTOS. You can give your function a name, which can later be called by the CLI, see [CLI documentation](https://github.com/jake-is-ESD-protected/jes-core/wiki/CLI-Documentation), if you want that. Be sure that your name does not contain whitespaces, because `jes-core` uses those to determine additional arguments in your CLI calls. It also should not be longer than [`MAX_JOB_NAME_LEN_BYTE`](#max_job_name_len_byte). Start with a generous memory size, as FreeRTOS keeps a limited stack for each of your registered functions. The size is determined by the amount of local or static variables in your function and the depth of its calls, so estimating a good memory size is quite hard. Start larger than you might initially think, and then lower it over time if everything runs as expected. You also have to specify whether your function has an infinite loop or ends at some point. Be sure to set this truthfully, as it may mess with the CLI, if you use that.
+Use `register_job()` to make one of your functions known to `jescore`. By registering it, you append it to the core's list of known jobs and it gets passed to the task scheduler of FreeRTOS. You can give your function a name, which can later be called by the CLI, see [CLI documentation](https://github.com/jake-is-ESD-protected/jescore/wiki/CLI-Documentation), if you want that. Be sure that your name does not contain whitespaces, because `jescore` uses those to determine additional arguments in your CLI calls. It also should not be longer than [`MAX_JOB_NAME_LEN_BYTE`](#max_job_name_len_byte). Start with a generous memory size, as FreeRTOS keeps a limited stack for each of your registered functions. The size is determined by the amount of local or static variables in your function and the depth of its calls, so estimating a good memory size is quite hard. Start larger than you might initially think, and then lower it over time if everything runs as expected. You also have to specify whether your function has an infinite loop or ends at some point. Be sure to set this truthfully, as it may mess with the CLI, if you use that.
 
 ***
 
@@ -89,7 +89,7 @@ Use this function to combine the two above. This makes sense for all jobs which 
 `s`: String to print.  
 **Returns:** Status. Returns `e_no_err` if OK.
 
-If you want to print stuff to terminal and also to stay in line with `jes-core`, use this function. I can't stop you from using `Serial.print()`, but it will **definitely mess with the CLI** if you are using it! Supported for in-place formatted strings is coming soon. Until then, please use `sprintf()` to format strings and then pass the result to `jesprint()`.  
+If you want to print stuff to terminal and also to stay in line with `jescore`, use this function. I can't stop you from using `Serial.print()`, but it will **definitely mess with the CLI** if you are using it! Supported for in-place formatted strings is coming soon. Until then, please use `sprintf()` to format strings and then pass the result to `jesprint()`.  
 The printing works in batches if used with the CLI, meaning that the CLI will output all messages sent with `jesprint()` in a continuous stream until the job it is being called from ends. If your job is a loop, the CLI won't show prints from it, because that would stall the CLI forever which doesn't make too much sense.
 
 ***
@@ -99,7 +99,7 @@ The printing works in batches if used with the CLI, meaning that the CLI will ou
 `s`: String to insert into `args` field.  
 **Returns:** status, `e_no_err` if OK.
 
-Each job contains a field of fixed memory size, called [`args`](https://github.com/jake-is-ESD-protected/jes-core/wiki/Backend-Documentation#jobs). Its size depends on [`MAX_JOB_ARGS_LEN_BYTE`](#max_job_args_len_byte). It is normally used to store the CLI arguments passed to that particular job, but there might be cases in which this array may be loaded by a program snippet rather than a user handling the CLI. Use this function to put an arbitrary C-string into that buffer. If the string is too long, the error return will tell you that.
+Each job contains a field of fixed memory size, called [`args`](https://github.com/jake-is-ESD-protected/jescore/wiki/Backend-Documentation#jobs). Its size depends on [`MAX_JOB_ARGS_LEN_BYTE`](#max_job_args_len_byte). It is normally used to store the CLI arguments passed to that particular job, but there might be cases in which this array may be loaded by a program snippet rather than a user handling the CLI. Use this function to put an arbitrary C-string into that buffer. If the string is too long, the error return will tell you that.
 
 ***
 
@@ -117,7 +117,7 @@ This function returns a pointer to the `args` buffer of the calling job. Since t
 **Returns:** status, `e_no_err` if OK.
 
 For any arbitrary argument you might pass to a job, the field `optional` can be used. It is declared as `void*`, so you can pass anything to it. Keep in mind that you  
-1. need to have persistent storage for the content of the pointer, because `jes-core` does not copy it
+1. need to have persistent storage for the content of the pointer, because `jescore` does not copy it
 2. make sure that you cast it back into the original type correctly.  
 In most use-cases, you might pass the reference to a struct to this parameter, because a struct has addressable fields as opposed to an "arbitrary" array length, which means that a single pointer is sufficient to describe it completely.
 
@@ -158,7 +158,7 @@ This stalls the calling task but is not blocking. The task is simply suspended f
 # Types
 
 ### `jes_err_t`
-This is the standard return type of most `jes-core` functions. They describe if a function call was successful or failed in one or more ways. The errors are shown below:
+This is the standard return type of most `jescore` functions. They describe if a function call was successful or failed in one or more ways. The errors are shown below:
 ```c
 typedef enum jes_err{
     e_err_no_err,
