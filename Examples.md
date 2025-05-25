@@ -10,7 +10,7 @@ Native CLI support enables easy cross-platform unit-testing. Using `pyserial` fo
 Ordered an expensive touchpad with a shipment time of 3 weeks? Would be a shame if you had to wait that long to resume programming your UI. With `jescore` you can define a job that reacts to an input call with arguments that abstract any information that your physical UI would later send. For example `press icon 1` could envoke a job of name `press` that executes exactly the same thing your display would do later. When it finally arrives, you just have to envoke `press icon 1` in the interrupt routine of your touch sensor. This makes UI-to-system coupling very shallow and simple and you can focus on building a cool looking UI without worrying about the boring backend stuff. 
 
 # Blinky
-Classic blinky example powered by `jescore`. Only this time, you can actually toggle the LED without any hardware. Simply [install the `jescore-cli`](CLI-Documentation.md#setup) and type `jescore blink` to toggle your controller from your PC like a big-boy OS via your keyboard. This example is also available at [`example_blink.cpp`](../src/example_blink.cpp).
+Classic blinky example powered by `jescore`. Only this time, you can actually toggle the LED without any hardware. Simply [install the `jescore-cli`](CLI-Documentation.md#setup) and type `jescore blink` to toggle your controller from your PC like a big-boy OS via your keyboard. This example is also available at `example_blink.cpp`.
 ```c
 #include <Arduino.h>
 #include "jescore.h"
@@ -44,7 +44,7 @@ Now you can control your embedded system from your PC!
 ![jescore_blink](https://github.com/jake-is-ESD-protected/jescore/assets/78532991/34d7dd16-9aee-44f9-be31-dd20fc3fbec2)
 
 # CLI-driven FSM
-Some systems operate purely on asynchronous input, such as a user action. Polling for an input that may occur once per day but is sampled every second is very inefficient. For this reason, interrupts can help to determine an asynchronous action and to activate the system whenever it is accessed and only then. `jescore` is no different. In this example, using the CLI triggers an UART interrupt which is then piped to `jescore`. This is a simple version of the classic "garage door" example, whereby the user requests one of to actions that co-depend on each other. Here, the action performed by a motor is reprsented by a fading LED. While the LED is changing its status, the process is blocked. Call `jescore lights on` to see the LED fade on. This example is also available at [`example_fsm_cli.cpp`](../src/example_fsm_cli.cpp).
+Some systems operate purely on asynchronous input, such as a user action. Polling for an input that may occur once per day but is sampled every second is very inefficient. For this reason, interrupts can help to determine an asynchronous action and to activate the system whenever it is accessed and only then. `jescore` is no different. In this example, using the CLI triggers an UART interrupt which is then piped to `jescore`. This is a simple version of the classic "garage door" example, whereby the user requests one of to actions that co-depend on each other. Here, the action performed by a motor is reprsented by a fading LED. While the LED is changing its status, the process is blocked. Call `jescore lights on` to see the LED fade on. This example is also available at `example_fsm_cli.cpp`.
 
 ```c++
 #include <Arduino.h>

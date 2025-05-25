@@ -5,7 +5,7 @@
 Extra arguments can of course be specified. These will be passed as-is to the job that will be executed and can be retrieved with `get_args().`The delimiting character for job name and subsequent arguments is a whitespace.
 
 ## How does `jescore` know my MCU?
-Usually, your device has many physical or virtual serial connections. Yet somehow `jescore` recognizes your MCU like the ESP32. This is because the `jescore-cli` looks for registered **vendor IDs** and **product IDs**, identifiers for USB connections. `jescore-cli` does not actually know all MCUs, just the ones manually added to `KNOWN_HOSTS` in [`common.py`](../jescore_cli/jescore_cli/common.py). This list will be expanded as `jescore` grows.
+Usually, your device has many physical or virtual serial connections. Yet somehow `jescore` recognizes your MCU like the ESP32. This is because the `jescore-cli` looks for registered **vendor IDs** and **product IDs**, identifiers for USB connections. `jescore-cli` does not actually know all MCUs, just the ones manually added to `KNOWN_HOSTS` in `common.py`. This list will be expanded as `jescore` grows.
 
 # Setup
 The CLI requires a client machine (your PC or any machine that can run either python or a serial terminal emulator) and your MCU to be connected via the serial line. For most dev-boards, this is integrated into the normal USB connection used for power and flashing. If you have an off-the-shelf dev-board connected to your PC right now, there is a 90% chance that your hardware setup is ready for `jescore`.
@@ -39,7 +39,7 @@ In the end, all the `jescore` CLI uses is a UART TX and RX line. This means that
 |`stats`|`-a`, `-aa`|Show specs of jobs such as memory, priority and state. `-a` sets the hierarchy level (user-base-core)|
 |`echo`||reprint anything after echo (may not exceed `MAX_JOB_ARGS_BYTE`)|
 
-These jobs can be found in [`base_jobs.h`](../lib/base_jobs/base_jobs.h). They are part of `jescore` and always present. Calling `stats -aa` lists even more jobs, but these are part of the core and you should not interact with them. Refer to the [backend documentation](Backend-Documentation.md).
+These jobs can be found in `base_jobs.h`. They are part of `jescore` and always present. Calling `stats -aa` lists even more jobs, but these are part of the core and you should not interact with them. Refer to the [backend documentation](Backend-Documentation.md).
 
 # Extras
 
