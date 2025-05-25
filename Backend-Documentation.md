@@ -1,5 +1,5 @@
 # Jobs
-Many names are given to digital procedures that occur on a system in the context of multitasking. FreeRTOS calls them "tasks", POSIX calls them "threads" and so on. To not confuse a FreeRTOS task with the processes that happen in `jes-core`, they are called "**jobs**". These jobs are connected to one or more FreeRTOS tasks, but they are more than just wrappers. A job exists as a `struct`, being nothing more than a static variable holding descriptions of what to do in case of invocation. Below is such a job `struct`:
+Many names are given to digital procedures that occur on a system in the context of multitasking. FreeRTOS calls them "tasks", POSIX calls them "threads" and so on. To not confuse a FreeRTOS task with the processes that happen in `jescore`, they are called "**jobs**". These jobs are connected to one or more FreeRTOS tasks, but they are more than just wrappers. A job exists as a `struct`, being nothing more than a static variable holding descriptions of what to do in case of invocation. Below is such a job `struct`:
 ```c
 typedef struct job_struct_t{
     char name[__MAX_JOB_NAME_LEN_BYTE] = {0};
@@ -20,7 +20,7 @@ typedef struct job_struct_t{
 
 #### Parameters
 #####  `name`
-Notice the emphasis on a dedicated string buffer. Not only does FreeRTOS require each task to have a name for debugging and tracing, but `jes-core` gives it a second purpose. If desired, the job can be launched via the mentioned CLI by this exact name, making CLI integration **native**.
+Notice the emphasis on a dedicated string buffer. Not only does FreeRTOS require each task to have a name for debugging and tracing, but `jescore` gives it a second purpose. If desired, the job can be launched via the mentioned CLI by this exact name, making CLI integration **native**.
 ##### `handle`
 This is the same handle you would expect from FreeRTOS. It has exactly that same usage.
 ##### `mem_size`
@@ -36,7 +36,7 @@ Priority of the task. Be careful to give tasks that are always active the same p
 ##### `optional`
 ##### `error`
 ##### `pn`
-Now for the coolest thing: Job-structs themselves are arranged in a **linked list**. As soon as you register them, they become a member of the list which gives `jes-core` the ability to create a **journal** of the specified jobs. You can search through this journal and get every job, status, resource... Whatever you wish to get. If this reminds you somewhat of system-daemons on Linux, then I have reached my goal!
+Now for the coolest thing: Job-structs themselves are arranged in a **linked list**. As soon as you register them, they become a member of the list which gives `jescore` the ability to create a **journal** of the specified jobs. You can search through this journal and get every job, status, resource... Whatever you wish to get. If this reminds you somewhat of system-daemons on Linux, then I have reached my goal!
 
 # Journal-esque capabilities
 
