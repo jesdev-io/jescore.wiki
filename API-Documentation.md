@@ -31,9 +31,6 @@ void loop(){
 
 For other IDEs, you can clone the repo with `git clone https://github.com/jake-is-ESD-protected/jescore` and append the libraries to your Makefile like you would with any other source files.
 
-# CLI installation
-One of the main features of `jescore` is a tiny, built-in command line interfice leveraging the UART protocol of the MCU. This enables users to interact with their MCU with a serial shell. This serial shell uses a top-level python module in the folder `jescore_cli` in the repository that handles the transmission of commands between the client shell and the MCU. To install it, run `pip install jescore_cli` when inside of the top-level repository folder. This will install the CLI tool and it can then be invoked globally by writing `jescore <command>`. To see that installation worked run `jescore -h` and run `jescore stats` to check if the MCU can be reached and it is running an application with `jescore` enabled.
-
 # Functions
 
 #### `void your_function(void* p)`
@@ -67,7 +64,17 @@ Use `register_job()` to make one of your functions known to `jescore`. By regist
 `name`: String name of job as set in `register_job()`.  
 **Returns:** Status. Returns `e_err_no_err` in case of successful launch.
 
-To launch a job, use `launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`register_and_launch_job()`](#jes_err_t-register_and_launch_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop).
+To launch a job, use `launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`register_and_launch_job()`](#jes_err_t-register_and_launch_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-bool-is_loop).
+
+***
+
+#### `jes_err_t launch_job_args(const char* name, const char* args)`
+> **Brief:** Start a registered job with arguments.  
+`name`: String name of job as set in `register_job()`. 
+`args`: String of arguments delimited by whitespaces. Can't be longer than `MAX_JOB_ARGS_LEN_BYTE`. 
+**Returns:** Status. Returns `e_no_err` in case of successful launch.
+
+Launch a job with arguments. This is useful if you have runtime-dependent launch sequences or want to mimic a CLI call. This makes `jescore` powerful: during development, the CLI can be used to trigger actions on the MCU. If hardware is added, its interrupt or callback can trigger the exact same job with arguments that the CLI would perform before the input hardware was added.
 
 ***
 
@@ -81,16 +88,6 @@ To launch a job, use `launch_job()` and give it the name of the job you previous
 **Returns:** Status. Returns `e_err_no_err` in case of successful launch.
 
 Use this function to combine the two above. This makes sense for all jobs which get started during the boot process of your project.
-
-***
-
-#### `jes_err_t jesprint(const char* s)`
-> **Brief:** Send string to printing job.  
-`s`: String to print.  
-**Returns:** Status. Returns `e_err_no_err` if OK.
-
-If you want to print stuff to terminal and also to stay in line with `jescore`, use this function. I can't stop you from using `Serial.print()`, but it will **definitely mess with the CLI** if you are using it! Supported for in-place formatted strings is coming soon. Until then, please use `sprintf()` to format strings and then pass the result to `jesprint()`.  
-The printing works in batches if used with the CLI, meaning that the CLI will output all messages sent with `jesprint()` in a continuous stream until the job it is being called from ends. If your job is a loop, the CLI won't show prints from it, because that would stall the CLI forever which doesn't make too much sense.
 
 ***
 
@@ -189,7 +186,7 @@ typedef enum jes_err{
 # Macros
 
 ### `MAX_JOB_NAME_LEN_BYTE`
-This macro is used to allocate a static character buffer in every job struct. The names of your jobs can never be longer than this, and [`register_job()`](#jes_err_t-register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop) will return `e_err_too_long` in such a case. You can overwrite the default value of 32 bytes by defining `MAX_JOB_NAME_LEN_BYTE` yourself:
+This macro is used to allocate a character buffer in every job struct. The names of your jobs can never be longer than this, and [`register_job()`](#jes_err_t-register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-bool-is_loop) will return `e_err_too_long` in such a case. You can overwrite the default value of 32 bytes by defining `MAX_JOB_NAME_LEN_BYTE` yourself:
 ```c
 #define MAX_JOB_NAME_LEN_BYTE 64
 
@@ -203,4 +200,4 @@ void loop(){
 This will of course cause every `job_struct_t` to become bigger.  
 
 ### `MAX_JOB_ARGS_LEN_BYTE`
-Similar to `MAX_JOB_NAME_LEN_BYTE` you can change `MAX_JOB_ARGS_LEN_BYTE`. This is also a static character buffer which holds arguments in string format. Both the [`set_args()`](#jes_err_t-set_argschar-s-job_struct_t-pj) and [`get_args()`](#char-get_argsjob_struct_t-pj) use this buffer as well as any usage of the CLI.
+Similar to `MAX_JOB_NAME_LEN_BYTE` you can change `MAX_JOB_ARGS_LEN_BYTE`. This is also a character buffer which holds arguments in string format. Both the [`set_args()`](#jes_err_t-set_argschar-s-job_struct_t-pj) and [`get_args()`](#char-get_argsjob_struct_t-pj) use this buffer as well as any usage of the CLI.
