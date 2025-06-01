@@ -43,20 +43,20 @@ One of the main features of `jescore` is a tiny, built-in command line interfice
 
 #### `jes_err_t jes_init()`
 > **Brief:** Start the core and all of its abilities.  
-**Returns:** Status. Returns `e_no_err` in case of successful launch.
+**Returns:** Status. Returns `e_err_no_err` in case of successful launch.
 
 Use `jes_init()` in your `setup()` or any other initialization code. `jescore` needs dynamic memory and will tell you if not enough is available. Be sure to **always** check the return value of `jes_err_t`! The error types are explained in [`jes_err_t`](#jes_err_t).
 
 ***
 
-#### `jes_err_t register_job(const char* name, uint32_t mem_size, uint8_t priority, void (*function)(void* p), bool is_loop)`
+#### `jes_err_t register_job(const char* name, uint32_t mem_size, uint8_t priority, void (*function)(void* p), uint8_t is_loop)`
 > **Brief:** Add a job (function block) to the list of all known jobs.  
 `name`: Name of job. Can't be longer than `MAX_JOB_NAME_LEN_BYTE`.  
 `mem_size`: Dynamic memory size for job.  
 `priority`: Priority of the job (1 is highest).  
 `function`: Function to run when the job is called. Has to be of signature `void my_func(void* p)`.  
 `is_loop`: Flag which describes the lifetime of the job.  
-**Returns:** Status. Returns `e_no_err` in case of successful registration.
+**Returns:** Status. Returns `e_err_no_err` in case of successful registration.
 
 Use `register_job()` to make one of your functions known to `jescore`. By registering it, you append it to the core's list of known jobs and it gets passed to the task scheduler of FreeRTOS. You can give your function a name, which can later be called by the CLI, see [CLI documentation](https://github.com/jake-is-ESD-protected/jescore/wiki/CLI-Documentation), if you want that. Be sure that your name does not contain whitespaces, because `jescore` uses those to determine additional arguments in your CLI calls. It also should not be longer than [`MAX_JOB_NAME_LEN_BYTE`](#max_job_name_len_byte). Start with a generous memory size, as FreeRTOS keeps a limited stack for each of your registered functions. The size is determined by the amount of local or static variables in your function and the depth of its calls, so estimating a good memory size is quite hard. Start larger than you might initially think, and then lower it over time if everything runs as expected. You also have to specify whether your function has an infinite loop or ends at some point. Be sure to set this truthfully, as it may mess with the CLI, if you use that.
 
@@ -65,20 +65,20 @@ Use `register_job()` to make one of your functions known to `jescore`. By regist
 #### `jes_err_t launch_job(const char* name)`
 > **Brief:** Start a registered job.  
 `name`: String name of job as set in `register_job()`.  
-**Returns:** Status. Returns `e_no_err` in case of successful launch.
+**Returns:** Status. Returns `e_err_no_err` in case of successful launch.
 
-To launch a job, use `launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`register_and_launch_job()`](#jes_err_t-register_and_launch_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-bool-is_loop).
+To launch a job, use `launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`register_and_launch_job()`](#jes_err_t-register_and_launch_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop).
 
 ***
 
-#### `jes_err_t register_and_launch_job(const char* name, uint32_t mem_size, uint8_t priority, void (*function)(void* p), bool is_loop)`
+#### `jes_err_t register_and_launch_job(const char* name, uint32_t mem_size, uint8_t priority, void (*function)(void* p), uint8_t is_loop)`
 > **Brief:** Add a job (function block) to the list of all known jobs and launch it. 
 `name`: Name of job. Can't be longer than `MAX_JOB_NAME_LEN_BYTE`.  
 `mem_size`: Dynamic memory size for job.  
 `priority`: Priority of the job (1 is highest).  
 `function`: Function to run when the job is called. has to be of signature `void my_func(void* p)`.  
 `is_loop`: flag which describes the lifetime of the job.  
-**Returns:** Status. Returns `e_no_err` in case of successful launch.
+**Returns:** Status. Returns `e_err_no_err` in case of successful launch.
 
 Use this function to combine the two above. This makes sense for all jobs which get started during the boot process of your project.
 
@@ -87,7 +87,7 @@ Use this function to combine the two above. This makes sense for all jobs which 
 #### `jes_err_t jesprint(const char* s)`
 > **Brief:** Send string to printing job.  
 `s`: String to print.  
-**Returns:** Status. Returns `e_no_err` if OK.
+**Returns:** Status. Returns `e_err_no_err` if OK.
 
 If you want to print stuff to terminal and also to stay in line with `jescore`, use this function. I can't stop you from using `Serial.print()`, but it will **definitely mess with the CLI** if you are using it! Supported for in-place formatted strings is coming soon. Until then, please use `sprintf()` to format strings and then pass the result to `jesprint()`.  
 The printing works in batches if used with the CLI, meaning that the CLI will output all messages sent with `jesprint()` in a continuous stream until the job it is being called from ends. If your job is a loop, the CLI won't show prints from it, because that would stall the CLI forever which doesn't make too much sense.
@@ -97,7 +97,7 @@ The printing works in batches if used with the CLI, meaning that the CLI will ou
 #### `jes_err_t set_args(char* s)` 
 > **Brief:** Set the field `args` of the job.  
 `s`: String to insert into `args` field.  
-**Returns:** status, `e_no_err` if OK.
+**Returns:** status, `e_err_no_err` if OK.
 
 Each job contains a field of fixed memory size, called [`args`](https://github.com/jake-is-ESD-protected/jescore/wiki/Backend-Documentation#jobs). Its size depends on [`MAX_JOB_ARGS_LEN_BYTE`](#max_job_args_len_byte). It is normally used to store the CLI arguments passed to that particular job, but there might be cases in which this array may be loaded by a program snippet rather than a user handling the CLI. Use this function to put an arbitrary C-string into that buffer. If the string is too long, the error return will tell you that.
 
@@ -114,7 +114,7 @@ This function returns a pointer to the `args` buffer of the calling job. Since t
 #### `jes_err_t set_param(void* p)`
 > **Brief:** Set the field `optional` of the job.  
 `p`: Arbitrary reference to parameter.  
-**Returns:** status, `e_no_err` if OK.
+**Returns:** status, `e_err_no_err` if OK.
 
 For any arbitrary argument you might pass to a job, the field `optional` can be used. It is declared as `void*`, so you can pass anything to it. Keep in mind that you  
 1. need to have persistent storage for the content of the pointer, because `jescore` does not copy it
@@ -123,7 +123,7 @@ In most use-cases, you might pass the reference to a struct to this parameter, b
 
 ***
 
-#### `void* get_param(void)`
+#### `void* job_get_param(void)`
 > **Brief:** Get the field `optional` of the job.  
 **Returns:** Pointer to `optional` field of the job.  
 
@@ -189,7 +189,7 @@ typedef enum jes_err{
 # Macros
 
 ### `MAX_JOB_NAME_LEN_BYTE`
-This macro is used to allocate a static character buffer in every job struct. The names of your jobs can never be longer than this, and [`register_job()`](#jes_err_t-register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-bool-is_loop) will return `e_err_too_long` in such a case. You can overwrite the default value of 32 bytes by defining `MAX_JOB_NAME_LEN_BYTE` yourself:
+This macro is used to allocate a static character buffer in every job struct. The names of your jobs can never be longer than this, and [`register_job()`](#jes_err_t-register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop) will return `e_err_too_long` in such a case. You can overwrite the default value of 32 bytes by defining `MAX_JOB_NAME_LEN_BYTE` yourself:
 ```c
 #define MAX_JOB_NAME_LEN_BYTE 64
 
