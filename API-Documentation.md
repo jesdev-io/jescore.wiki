@@ -64,7 +64,7 @@ Use `register_job()` to make one of your functions known to `jescore`. By regist
 `name`: String name of job as set in `register_job()`.  
 **Returns:** Status. Returns `e_err_no_err` in case of successful launch.
 
-To launch a job, use `launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`register_and_launch_job()`](#jes_err_t-register_and_launch_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-bool-is_loop).
+To launch a job, use `launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`register_and_launch_job()`](#jes_err_t-register_and_launch_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop).
 
 ***
 
@@ -72,7 +72,7 @@ To launch a job, use `launch_job()` and give it the name of the job you previous
 > **Brief:** Start a registered job with arguments.  
 `name`: String name of job as set in `register_job()`. 
 `args`: String of arguments delimited by whitespaces. Can't be longer than `MAX_JOB_ARGS_LEN_BYTE`. 
-**Returns:** Status. Returns `e_no_err` in case of successful launch.
+**Returns:** Status. Returns `e_err_no_err` in case of successful launch.
 
 Launch a job with arguments. This is useful if you have runtime-dependent launch sequences or want to mimic a CLI call. This makes `jescore` powerful: during development, the CLI can be used to trigger actions on the MCU. If hardware is added, its interrupt or callback can trigger the exact same job with arguments that the CLI would perform before the input hardware was added.
 
@@ -186,7 +186,7 @@ typedef enum jes_err{
 # Macros
 
 ### `MAX_JOB_NAME_LEN_BYTE`
-This macro is used to allocate a character buffer in every job struct. The names of your jobs can never be longer than this, and [`register_job()`](#jes_err_t-register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-bool-is_loop) will return `e_err_too_long` in such a case. You can overwrite the default value of 32 bytes by defining `MAX_JOB_NAME_LEN_BYTE` yourself:
+This macro is used to allocate a character buffer in every job struct. The names of your jobs can never be longer than this, and [`register_job()`](#jes_err_t-register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop) will return `e_err_too_long` in such a case. You can overwrite the default value of 32 bytes by defining `MAX_JOB_NAME_LEN_BYTE` yourself:
 ```c
 #define MAX_JOB_NAME_LEN_BYTE 64
 
