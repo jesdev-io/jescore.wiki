@@ -91,7 +91,7 @@ Use this function to combine the two above. This makes sense for all jobs which 
 
 ***
 
-#### `jes_err_t set_args(char* s)` 
+#### `jes_err_t job_set_args(char* s)` 
 > **Brief:** Set the field `args` of the job.  
 `s`: String to insert into `args` field.  
 **Returns:** status, `e_err_no_err` if OK.
@@ -100,15 +100,15 @@ Each job contains a field of fixed memory size, called [`args`](https://github.c
 
 ***
 
-#### `char* get_args(void)`
+#### `char* job_get_args(void)`
 > **Brief:** Get the field `args` of the job.  
 **Returns:** Pointer to `args` field of the job.
 
-This function returns a pointer to the `args` buffer of the calling job. Since this function is intended to be called from within a job, the memory of the job struct persists, which makes a copy of the arg string redundant. If, however, something goes wrong, this function will return NULL. Use this function to retrieve anything that has been put into the `args` buffer by either [`set_args()`](#jes_err_t-set_argschar-s) or the CLI.
+This function returns a pointer to the `args` buffer of the calling job. Since this function is intended to be called from within a job, the memory of the job struct persists, which makes a copy of the arg string redundant. If, however, something goes wrong, this function will return NULL. Use this function to retrieve anything that has been put into the `args` buffer by either [`job_set_args()`](#jes_err_t-set_argschar-s) or the CLI.
 
 ***
 
-#### `jes_err_t set_param(void* p)`
+#### `jes_err_t job_set_param(void* p)`
 > **Brief:** Set the field `optional` of the job.  
 `p`: Arbitrary reference to parameter.  
 **Returns:** status, `e_err_no_err` if OK.
@@ -124,7 +124,7 @@ In most use-cases, you might pass the reference to a struct to this parameter, b
 > **Brief:** Get the field `optional` of the job.  
 **Returns:** Pointer to `optional` field of the job.  
 
-Use this function to retrieve whatever you put into the `optional` field in your job with [`set_param()`](#jes_err_t-set_paramvoid-p). Be careful, this value might be `NULL` if you never called `set_param()` with anything other than `NULL`.
+Use this function to retrieve whatever you put into the `optional` field in your job with [`job_set_param()`](#jes_err_t-set_paramvoid-p). Be careful, this value might be `NULL` if you never called `job_set_param()` with anything other than `NULL`.
 
 ***
 
@@ -200,4 +200,4 @@ void loop(){
 This will of course cause every `job_struct_t` to become bigger.  
 
 ### `MAX_JOB_ARGS_LEN_BYTE`
-Similar to `MAX_JOB_NAME_LEN_BYTE` you can change `MAX_JOB_ARGS_LEN_BYTE`. This is also a character buffer which holds arguments in string format. Both the [`set_args()`](#jes_err_t-set_argschar-s-job_struct_t-pj) and [`get_args()`](#char-get_argsjob_struct_t-pj) use this buffer as well as any usage of the CLI.
+Similar to `MAX_JOB_NAME_LEN_BYTE` you can change `MAX_JOB_ARGS_LEN_BYTE`. This is also a character buffer which holds arguments in string format. Both the [`job_set_args()`](#jes_err_t-set_argschar-s-job_struct_t-pj) and [`job_get_args()`](#char-get_argsjob_struct_t-pj) use this buffer as well as any usage of the CLI.
