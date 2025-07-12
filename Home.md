@@ -7,7 +7,8 @@ Want an **RTOS-driven**, **self-aware**, **dynamic**, **system daemon-like** and
 `jescore` is a dynamic abstraction library for commonly used FreeRTOS tasks written in C. Its goal is to make development of multitasking procedures easier with more focus on the actual application than the **boring** backend-stuff. `jescore` does that for you. A second goal is native CLI support: As a huge fan of CLIs, I also want this functionality on my embedded systems, to better interact with the device and to test software without hardware. This way, graphical UI elements become naturally abstracted from the actual process. On a desktop OS, calling `cd folder` is exactly the same as double-clicking on that folder with the cursor, but the second method provides a good-looking UI, then calls `cd folder` by itself. `jescore` follows a similar philosophy.
 
 ## Check the stats of your program
-![jescore_stats](https://github.com/jake-is-ESD-protected/jescore/assets/78532991/ebbf0edd-6bfb-4a9f-9cb8-d39c4d4d8dee)
+![Screencast from 2025-07-12 19-57-26.webm](https://github.com/user-attachments/assets/612c1191-65f9-4566-8179-4bb4e316585d)
+
 
 ## Run the `help` command
 ![jescore_help](https://github.com/jake-is-ESD-protected/jescore/assets/78532991/9ffd0c6d-1602-4fec-a5a4-06a32a48a361)
