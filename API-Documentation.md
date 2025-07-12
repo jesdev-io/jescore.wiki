@@ -9,10 +9,15 @@ lib_deps =
     https://github.com/jake-is-ESD-protected/jescore
 ```
 
-Right now, `jescore` supports any board which is compatible with the Arduino FW ports of other FWs. Up until now, it has only been actually tested on a few ESP32s:
+Right now, `jescore` supports the ESP32 platform with the Arduino FW and the STM32 platform with the STM32Cube HAL. The following devices were tested:
+
 - ESP32-WROOM
 - ESP32-C3
 - ESP32-S3
+- STM32 Nucleo-L476RG
+- STM32 Nucleo-L432KC
+
+Theoretically, all STM and ESP boards are supported, but some of them need hardware specific macros in place. Please refer to xx.
 
 You can now import `jescore`:
 
@@ -26,6 +31,17 @@ void setup(){
 }
 
 void loop(){
+}
+```
+
+```c
+// your_project/src/main.c
+
+...
+#include <jescore.h>
+
+int main(){
+
 }
 ```
 
