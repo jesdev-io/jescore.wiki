@@ -40,8 +40,8 @@ void loop() {
 
 }
 ```
-Now you can control your embedded system from your PC!
-![jescore_blink](https://github.com/jake-is-ESD-protected/jescore/assets/78532991/34d7dd16-9aee-44f9-be31-dd20fc3fbec2)
+Now you can control your embedded system from your PC!  
+![jescore_blink](https://github.com/user-attachments/assets/d180d1a6-2823-451f-9092-45aa2639c013)
 
 # CLI-driven FSM
 Some systems operate purely on asynchronous input, such as a user action. Polling for an input that may occur once per day but is sampled every second is very inefficient. For this reason, interrupts can help to determine an asynchronous action and to activate the system whenever it is accessed and only then. `jescore` is no different. In this example, using the CLI triggers an UART interrupt which is then piped to `jescore`. This is a simple version of the classic "garage door" example, whereby the user requests one of to actions that co-depend on each other. Here, the action performed by a motor is reprsented by a fading LED. While the LED is changing its status, the process is blocked. Call `jescore lights on` to see the LED fade on. This example is also available at `example_fsm_cli.cpp`.
@@ -120,3 +120,5 @@ TBD
 
 # Advanced unit testing
 TBD
+
+**All examples can also be found under `examples` in the repo!**
