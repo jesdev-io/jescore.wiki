@@ -7,15 +7,13 @@ Want an **RTOS-driven**, **self-aware**, **dynamic**, **system daemon-like** and
 `jescore` is a dynamic abstraction library for commonly used FreeRTOS tasks written in C. Its goal is to make development of multitasking procedures easier with more focus on the actual application than the **boring** backend-stuff. `jescore` does that for you. A second goal is native CLI support: As a huge fan of CLIs, I also want this functionality on my embedded systems, to better interact with the device and to test software without hardware. This way, graphical UI elements become naturally abstracted from the actual process. On a desktop OS, calling `cd folder` is exactly the same as double-clicking on that folder with the cursor, but the second method provides a good-looking UI, then calls `cd folder` by itself. `jescore` follows a similar philosophy.
 
 ## Check the stats of your program
-![Screencast from 2025-07-12 19-57-26.webm](https://github.com/user-attachments/assets/612c1191-65f9-4566-8179-4bb4e316585d)
-
+![jescore_stats](https://github.com/user-attachments/assets/26ce8c8b-0380-483e-a302-6403d17dc1bc)
 
 ## Run the `help` command
-![jescore_help](https://github.com/jake-is-ESD-protected/jescore/assets/78532991/9ffd0c6d-1602-4fec-a5a4-06a32a48a361)
+![jescore_help](https://github.com/user-attachments/assets/564c5c06-2f02-40f8-b4ac-c3e4c157412a)
 
 ## Activate hardware
-![jescore_blink](https://github.com/jake-is-ESD-protected/jescore/assets/78532991/34d7dd16-9aee-44f9-be31-dd20fc3fbec2)
-
+![jescore_blink](https://github.com/user-attachments/assets/d180d1a6-2823-451f-9092-45aa2639c013)
 
 # Why?
 Many times I find myself needing the same type of overarching architecture for embedded systems projects. This includes things like multitasking, interrupts, sampling tasks and user input tasks. As of now, every project consists of me setting up this architecture manually for every project, always slightly different with new knowledge added. At one point I stopped and thought, why not outsource this specific framework into its own project, software, module... Something that is always at the center of my projects: **jescore**.
