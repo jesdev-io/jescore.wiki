@@ -17,7 +17,7 @@ Right now, `jescore` supports the ESP32 platform with the Arduino FW and the STM
 - STM32 Nucleo-L476RG
 - STM32 Nucleo-L432KC
 
-Theoretically, all STM and ESP boards are supported, but some of them need hardware specific macros in place. Please refer to xx.
+Theoretically, all STM and ESP boards are supported, but some of them need hardware specific macros in place. Please refer to the guide on adding [board support](https://github.com/jake-is-ESD-protected/jescore/wiki/Backend-Documentation#board-support).
 
 You can now import `jescore`:
 
