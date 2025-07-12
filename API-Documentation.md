@@ -46,7 +46,7 @@ Use `jes_init()` in your `setup()` or any other initialization code. `jescore` n
 
 ***
 
-#### `jes_err_t register_job(const char* name, uint32_t mem_size, uint8_t priority, void (*function)(void* p), uint8_t is_loop)`
+#### `jes_err_t jes_register_job(const char* name, uint32_t mem_size, uint8_t priority, void (*function)(void* p), uint8_t is_loop)`
 > **Brief:** Add a job (function block) to the list of all known jobs.  
 `name`: Name of job. Can't be longer than `MAX_JOB_NAME_LEN_BYTE`.  
 `mem_size`: Dynamic memory size for job.  
@@ -55,22 +55,22 @@ Use `jes_init()` in your `setup()` or any other initialization code. `jescore` n
 `is_loop`: Flag which describes the lifetime of the job.  
 **Returns:** Status. Returns `e_err_no_err` in case of successful registration.
 
-Use `register_job()` to make one of your functions known to `jescore`. By registering it, you append it to the core's list of known jobs and it gets passed to the task scheduler of FreeRTOS. You can give your function a name, which can later be called by the CLI, see [CLI documentation](https://github.com/jake-is-ESD-protected/jescore/wiki/CLI-Documentation), if you want that. Be sure that your name does not contain whitespaces, because `jescore` uses those to determine additional arguments in your CLI calls. It also should not be longer than [`MAX_JOB_NAME_LEN_BYTE`](#max_job_name_len_byte). Start with a generous memory size, as FreeRTOS keeps a limited stack for each of your registered functions. The size is determined by the amount of local or static variables in your function and the depth of its calls, so estimating a good memory size is quite hard. Start larger than you might initially think, and then lower it over time if everything runs as expected. You also have to specify whether your function has an infinite loop or ends at some point. Be sure to set this truthfully, as it may mess with the CLI, if you use that.
+Use `jes_register_job()` to make one of your functions known to `jescore`. By registering it, you append it to the core's list of known jobs and it gets passed to the task scheduler of FreeRTOS. You can give your function a name, which can later be called by the CLI, see [CLI documentation](https://github.com/jake-is-ESD-protected/jescore/wiki/CLI-Documentation), if you want that. Be sure that your name does not contain whitespaces, because `jescore` uses those to determine additional arguments in your CLI calls. It also should not be longer than [`MAX_JOB_NAME_LEN_BYTE`](#max_job_name_len_byte). Start with a generous memory size, as FreeRTOS keeps a limited stack for each of your registered functions. The size is determined by the amount of local or static variables in your function and the depth of its calls, so estimating a good memory size is quite hard. Start larger than you might initially think, and then lower it over time if everything runs as expected. You also have to specify whether your function has an infinite loop or ends at some point. Be sure to set this truthfully, as it may mess with the CLI, if you use that.
 
 ***
 
-#### `jes_err_t launch_job(const char* name)`
+#### `jes_err_t jes_launch_job(const char* name)`
 > **Brief:** Start a registered job.  
-`name`: String name of job as set in `register_job()`.  
+`name`: String name of job as set in `jes_register_job()`.  
 **Returns:** Status. Returns `e_err_no_err` in case of successful launch.
 
-To launch a job, use `launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`register_and_launch_job()`](#jes_err_t-register_and_launch_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop).
+To launch a job, use `jes_launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`jes_register_and_launch_job()`](#jes_err_t-register_and_launch_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop).
 
 ***
 
-#### `jes_err_t launch_job_args(const char* name, const char* args)`
+#### `jes_err_t jes_launch_job_args(const char* name, const char* args)`
 > **Brief:** Start a registered job with arguments.  
-`name`: String name of job as set in `register_job()`. 
+`name`: String name of job as set in `jes_register_job()`. 
 `args`: String of arguments delimited by whitespaces. Can't be longer than `MAX_JOB_ARGS_LEN_BYTE`. 
 **Returns:** Status. Returns `e_err_no_err` in case of successful launch.
 
@@ -78,7 +78,7 @@ Launch a job with arguments. This is useful if you have runtime-dependent launch
 
 ***
 
-#### `jes_err_t register_and_launch_job(const char* name, uint32_t mem_size, uint8_t priority, void (*function)(void* p), uint8_t is_loop)`
+#### `jes_err_t jes_register_and_launch_job(const char* name, uint32_t mem_size, uint8_t priority, void (*function)(void* p), uint8_t is_loop)`
 > **Brief:** Add a job (function block) to the list of all known jobs and launch it. 
 `name`: Name of job. Can't be longer than `MAX_JOB_NAME_LEN_BYTE`.  
 `mem_size`: Dynamic memory size for job.  
@@ -91,7 +91,7 @@ Use this function to combine the two above. This makes sense for all jobs which 
 
 ***
 
-#### `jes_err_t job_set_args(char* s)` 
+#### `jes_err_t jes_job_set_args(char* s)` 
 > **Brief:** Set the field `args` of the job.  
 `s`: String to insert into `args` field.  
 **Returns:** status, `e_err_no_err` if OK.
@@ -100,15 +100,15 @@ Each job contains a field of fixed memory size, called [`args`](https://github.c
 
 ***
 
-#### `char* job_get_args(void)`
+#### `char* jes_job_get_args(void)`
 > **Brief:** Get the field `args` of the job.  
 **Returns:** Pointer to `args` field of the job.
 
-This function returns a pointer to the `args` buffer of the calling job. Since this function is intended to be called from within a job, the memory of the job struct persists, which makes a copy of the arg string redundant. If, however, something goes wrong, this function will return NULL. Use this function to retrieve anything that has been put into the `args` buffer by either [`job_set_args()`](#jes_err_t-set_argschar-s) or the CLI.
+This function returns a pointer to the `args` buffer of the calling job. Since this function is intended to be called from within a job, the memory of the job struct persists, which makes a copy of the arg string redundant. If, however, something goes wrong, this function will return NULL. Use this function to retrieve anything that has been put into the `args` buffer by either [`jes_job_set_args()`](#jes_err_t-set_argschar-s) or the CLI.
 
 ***
 
-#### `jes_err_t job_set_param(void* p)`
+#### `jes_err_t jes_job_set_param(void* p)`
 > **Brief:** Set the field `optional` of the job.  
 `p`: Arbitrary reference to parameter.  
 **Returns:** status, `e_err_no_err` if OK.
@@ -120,35 +120,35 @@ In most use-cases, you might pass the reference to a struct to this parameter, b
 
 ***
 
-#### `void* job_get_param(void)`
+#### `void* jes_job_get_param(void)`
 > **Brief:** Get the field `optional` of the job.  
 **Returns:** Pointer to `optional` field of the job.  
 
-Use this function to retrieve whatever you put into the `optional` field in your job with [`job_set_param()`](#jes_err_t-set_paramvoid-p). Be careful, this value might be `NULL` if you never called `job_set_param()` with anything other than `NULL`.
+Use this function to retrieve whatever you put into the `optional` field in your job with [`jes_job_set_param()`](#jes_err_t-set_paramvoid-p). Be careful, this value might be `NULL` if you never called `jes_job_set_param()` with anything other than `NULL`.
 
 ***
 
-#### `void notify_job(const char* name, void* notification)`
+#### `void jes_notify_job(const char* name, void* notification)`
 > **Brief:** Notify a job with an optional message.  
 `name`: Name of job which should be notified.  
 `notification`: Optional pointer to notification value.
 
-Call this function to notify a different job. For a job to accept notifications, it has to be waiting for one, see [`wait_for_notification()`](#void-wait_for_notificationvoid). If you don't want to send a notification value, pass `NULL` to `notification`.
+Call this function to notify a different job. For a job to accept notifications, it has to be waiting for one, see [`jes_wait_for_notification()`](#void-wait_for_notificationvoid). If you don't want to send a notification value, pass `NULL` to `notification`.
 
 ***
 
-#### `void notify_job_ISR(const char* name, void* notification)`
+#### `void jes_notify_job_ISR(const char* name, void* notification)`
 > **Brief:** Notify a job with an optional message.  
 `name`: Name of job which should be notified.  
 `notification`: Optional pointer to notification value.
 
-Same as [`notify_job()`](#void-notify_jobconst-char-name-void-notification) but for interrupt service routines. Call this from within an interrupt.
+Same as [`jes_notify_job()`](#void-notify_jobconst-char-name-void-notification) but for interrupt service routines. Call this from within an interrupt.
 
 ***
 
-#### `void* wait_for_notification(void)`
+#### `void* jes_wait_for_notification(void)`
 > **Brief:** Wait for an incoming message.  
-**Returns:** Optional message pointer given in [`notify_job()`](#void-notify_jobconst-char-name-void-notification).
+**Returns:** Optional message pointer given in [`jes_notify_job()`](#void-notify_jobconst-char-name-void-notification).
 
 This stalls the calling task but is not blocking. The task is simply suspended from execution until a notification arrives. From there on, the task will resume, regardless of the contents of the optional return notification. However, it can be useful to tell the waiting task what to do next.
 
@@ -186,7 +186,7 @@ typedef enum jes_err{
 # Macros
 
 ### `MAX_JOB_NAME_LEN_BYTE`
-This macro is used to allocate a character buffer in every job struct. The names of your jobs can never be longer than this, and [`register_job()`](#jes_err_t-register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop) will return `e_err_too_long` in such a case. You can overwrite the default value of 32 bytes by defining `MAX_JOB_NAME_LEN_BYTE` yourself:
+This macro is used to allocate a character buffer in every job struct. The names of your jobs can never be longer than this, and [`jes_register_job()`](#jes_err_t-register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop) will return `e_err_too_long` in such a case. You can overwrite the default value of 32 bytes by defining `MAX_JOB_NAME_LEN_BYTE` yourself:
 ```c
 #define MAX_JOB_NAME_LEN_BYTE 64
 
@@ -200,4 +200,4 @@ void loop(){
 This will of course cause every `job_struct_t` to become bigger.  
 
 ### `MAX_JOB_ARGS_LEN_BYTE`
-Similar to `MAX_JOB_NAME_LEN_BYTE` you can change `MAX_JOB_ARGS_LEN_BYTE`. This is also a character buffer which holds arguments in string format. Both the [`job_set_args()`](#jes_err_t-set_argschar-s-job_struct_t-pj) and [`job_get_args()`](#char-get_argsjob_struct_t-pj) use this buffer as well as any usage of the CLI.
+Similar to `MAX_JOB_NAME_LEN_BYTE` you can change `MAX_JOB_ARGS_LEN_BYTE`. This is also a character buffer which holds arguments in string format. Both the [`jes_job_set_args()`](#jes_err_t-set_argschar-s-job_struct_t-pj) and [`jes_job_get_args()`](#char-get_argsjob_struct_t-pj) use this buffer as well as any usage of the CLI.

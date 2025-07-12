@@ -2,7 +2,7 @@
 `jescore` is a CLI native system, even though it is run on an embedded system. The CLI is on a client machine to which the controller is connected to, for example during development. During that time, It makes a lot of sense to interact with the controller over the very same machine that flashed it. Using this CLI is not a must; but it helps during development, for cross-platform unit testing and stable UI design. The paradigm is simple: 
 >**Register a job under a name and that name will be CLI callable, executing the function when evoked.** 
 
-Extra arguments can of course be specified. These will be passed as-is to the job that will be executed and can be retrieved with `job_get_args().`The delimiting character for job name and subsequent arguments is a whitespace.
+Extra arguments can of course be specified. These will be passed as-is to the job that will be executed and can be retrieved with `jes_job_get_args().`The delimiting character for job name and subsequent arguments is a whitespace.
 
 ## How does `jescore` know my MCU?
 Usually, your device has many physical or virtual serial connections. Yet somehow `jescore` recognizes your MCU like the ESP32. This is because the `jescore-cli` looks for registered **vendor IDs** and **product IDs**, identifiers for USB connections. `jescore-cli` does not actually know all MCUs, just the ones manually added to `KNOWN_HOSTS` in `common.py`. This list will be expanded as `jescore` grows.
