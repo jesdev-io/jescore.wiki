@@ -69,7 +69,7 @@ How a board is supported depends on its macro implementation in `include/board_p
 ```c
     #define BUILD_PLATFORM_NAME "<board type/name>"
     #define USART_RCC_PERIPH RCC_PERIPHCLK_USART<num>
-    #define USART_CLK_SRC RCC_USART<num>CLKSOURCE_PCLK1
+    #define #define USART_CLK_SRC_DEFAULT(PeriphClkInit_struct) PeriphClkInit_struct.Usart<num>ClockSelection = __HAL_RCC_GET_USART<num>_SOURCE()
     #define USART_CLK_ENABLE() __HAL_RCC_USART<num>_CLK_ENABLE()
     #define USART_CLK_GPIO_ENABLE() __HAL_RCC_GPIO<port>_CLK_ENABLE()
     #define USART_CLK_GPIO_DISABLE() __USART<num>_CLK_DISABLE();
