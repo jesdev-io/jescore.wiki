@@ -201,4 +201,4 @@ void loop(){
 This will of course cause every `job_struct_t` to become bigger.  
 
 ### `MAX_JOB_ARGS_LEN_BYTE`
-Similar to `MAX_JOB_NAME_LEN_BYTE` you can change `MAX_JOB_ARGS_LEN_BYTE`. This is also a character buffer which holds arguments in string format. Both the [`jes_job_set_args()`](#jes_err_t-jes_job_set_argschar-s-job_struct_t-pj) and [`jes_job_get_args()`](#char-jes_job_get_argsjob_struct_t-pj) use this buffer as well as any usage of the CLI.
+Similar to `MAX_JOB_NAME_LEN_BYTE` you can change `MAX_JOB_ARGS_LEN_BYTE`. This is also a character buffer which holds arguments in string format. Both the [`jes_job_set_args()`](#jes_err_t-jes_job_set_argschar-s) and [`jes_job_get_args()`](#char-jes_job_get_argsvoid) use this buffer as well as any usage of the CLI.
