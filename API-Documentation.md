@@ -81,7 +81,7 @@ Use `jes_register_job()` to make one of your functions known to `jescore`. By re
 `name`: String name of job as set in `jes_register_job()`.  
 **Returns:** Status. Returns `e_err_no_err` in case of successful launch.
 
-To launch a job, use `jes_launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`jes_register_and_launch_job()`](#jes_err_t-register_and_launch_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop).
+To launch a job, use `jes_launch_job()` and give it the name of the job you previously registered. If you find this step redundant, see [`jes_register_and_launch_job()`](#jes_err_t-jes_register_and_launch_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop).
 
 #### `jes_err_t jes_launch_job_args(const char* name, const char* args)`
 > **Brief:** Start a registered job with arguments.  
@@ -113,7 +113,7 @@ Each job contains a field of fixed memory size, called [`args`](https://github.c
 > **Brief:** Get the field `args` of the job.  
 **Returns:** Pointer to `args` field of the job.
 
-This function returns a pointer to the `args` buffer of the calling job. Since this function is intended to be called from within a job, the memory of the job struct persists, which makes a copy of the arg string redundant. If, however, something goes wrong, this function will return NULL. Use this function to retrieve anything that has been put into the `args` buffer by either [`jes_job_set_args()`](#jes_err_t-set_argschar-s) or the CLI.
+This function returns a pointer to the `args` buffer of the calling job. Since this function is intended to be called from within a job, the memory of the job struct persists, which makes a copy of the arg string redundant. If, however, something goes wrong, this function will return NULL. Use this function to retrieve anything that has been put into the `args` buffer by either [`jes_job_set_args()`](#jes_err_t-jes_job_set_argschar-s) or the CLI.
 
 #### `jes_err_t jes_job_set_param(void* p)`
 > **Brief:** Set the field `optional` of the job.  
@@ -129,7 +129,7 @@ In most use-cases, you might pass the reference to a struct to this parameter, b
 > **Brief:** Get the field `optional` of the job.  
 **Returns:** Pointer to `optional` field of the job.  
 
-Use this function to retrieve whatever you put into the `optional` field in your job with [`jes_job_set_param()`](#jes_err_t-set_paramvoid-p). Be careful, this value might be `NULL` if you never called `jes_job_set_param()` with anything other than `NULL`.
+Use this function to retrieve whatever you put into the `optional` field in your job with [`jes_job_set_param()`](#jes_err_t-jes_job_set_paramvoid-p). Be careful, this value might be `NULL` if you never called `jes_job_set_param()` with anything other than `NULL`.
 
 #### `void jes_notify_job(const char* name, void* notification)`
 > **Brief:** Notify a job with an optional message.  
@@ -187,7 +187,7 @@ typedef enum jes_err{
 # Macros
 
 ### `MAX_JOB_NAME_LEN_BYTE`
-This macro is used to allocate a character buffer in every job struct. The names of your jobs can never be longer than this, and [`jes_register_job()`](#jes_err_t-register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop) will return `e_err_too_long` in such a case. You can overwrite the default value of 32 bytes by defining `MAX_JOB_NAME_LEN_BYTE` yourself:
+This macro is used to allocate a character buffer in every job struct. The names of your jobs can never be longer than this, and [`jes_register_job()`](#jes_err_t-jes_register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop) will return `e_err_too_long` in such a case. You can overwrite the default value of 32 bytes by defining `MAX_JOB_NAME_LEN_BYTE` yourself:
 ```c
 #define MAX_JOB_NAME_LEN_BYTE 64
 
@@ -201,4 +201,4 @@ void loop(){
 This will of course cause every `job_struct_t` to become bigger.  
 
 ### `MAX_JOB_ARGS_LEN_BYTE`
-Similar to `MAX_JOB_NAME_LEN_BYTE` you can change `MAX_JOB_ARGS_LEN_BYTE`. This is also a character buffer which holds arguments in string format. Both the [`jes_job_set_args()`](#jes_err_t-set_argschar-s-job_struct_t-pj) and [`jes_job_get_args()`](#char-get_argsjob_struct_t-pj) use this buffer as well as any usage of the CLI.
+Similar to `MAX_JOB_NAME_LEN_BYTE` you can change `MAX_JOB_ARGS_LEN_BYTE`. This is also a character buffer which holds arguments in string format. Both the [`jes_job_set_args()`](#jes_err_t-jes_job_set_argschar-s-job_struct_t-pj) and [`jes_job_get_args()`](#char-jes_job_get_argsjob_struct_t-pj) use this buffer as well as any usage of the CLI.
