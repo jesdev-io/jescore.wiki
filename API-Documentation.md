@@ -136,18 +136,18 @@ Use this function to retrieve whatever you put into the `optional` field in your
 `name`: Name of job which should be notified.  
 `notification`: Optional pointer to notification value.
 
-Call this function to notify a different job. For a job to accept notifications, it has to be waiting for one, see [`jes_wait_for_notification()`](#void-wait_for_notificationvoid). If you don't want to send a notification value, pass `NULL` to `notification`.
+Call this function to notify a different job. For a job to accept notifications, it has to be waiting for one, see [`jes_wait_for_notification()`](#void-jes_wait_for_notificationvoid). If you don't want to send a notification value, pass `NULL` to `notification`.
 
 #### `void jes_notify_job_ISR(const char* name, void* notification)`
 > **Brief:** Notify a job with an optional message.  
 `name`: Name of job which should be notified.  
 `notification`: Optional pointer to notification value.
 
-Same as [`jes_notify_job()`](#void-notify_jobconst-char-name-void-notification) but for interrupt service routines. Call this from within an interrupt.
+Same as [`jes_notify_job()`](#void-jes_notify_jobconst-char-name-void-notification) but for interrupt service routines. Call this from within an interrupt.
 
 #### `void* jes_wait_for_notification(void)`
 > **Brief:** Wait for an incoming message.  
-**Returns:** Optional message pointer given in [`jes_notify_job()`](#void-notify_jobconst-char-name-void-notification).
+**Returns:** Optional message pointer given in [`jes_notify_job()`](#void-jes_notify_jobconst-char-name-void-notification).
 
 This stalls the calling task but is not blocking. The task is simply suspended from execution until a notification arrives. From there on, the task will resume, regardless of the contents of the optional return notification. However, it can be useful to tell the waiting task what to do next.
 
