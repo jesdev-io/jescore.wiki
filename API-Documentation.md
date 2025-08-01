@@ -6,7 +6,9 @@
 [env:my_board]
 ...
 lib_deps = 
-    https://github.com/jake-is-ESD-protected/jescore
+    https://github.com/jake-is-ESD-protected/jescore ; as repo
+    ; or
+    jescore ; as PlatformIO registry library
 ```
 
 Right now, `jescore` supports the ESP32 platform with the Arduino FW and the STM32 platform with the STM32Cube HAL. The following devices were tested:
@@ -16,6 +18,8 @@ Right now, `jescore` supports the ESP32 platform with the Arduino FW and the STM
 - ESP32-S3
 - STM32 Nucleo-L476RG
 - STM32 Nucleo-L432KC
+- STM32 Nucleo-G431KB
+- STM32 Nucleo-H753ZI
 
 Theoretically, all STM and ESP boards are supported, but some of them need hardware specific macros in place. Please refer to the guide on adding [board support](https://github.com/jake-is-ESD-protected/jescore/wiki/Backend-Documentation#board-support).
 
@@ -115,6 +119,22 @@ Each job contains a field of fixed memory size, called [`args`](https://github.c
 
 This function returns a pointer to the `args` buffer of the calling job. Since this function is intended to be called from within a job, the memory of the job struct persists, which makes a copy of the arg string redundant. If, however, something goes wrong, this function will return NULL. Use this function to retrieve anything that has been put into the `args` buffer by either [`jes_job_set_args()`](#jes_err_t-jes_job_set_argschar-s) or the CLI.
 
+#### `char* jes_job_arg_next(void)`
+> **Brief:** Get the next arg from the args field.  
+**Return:** Next arg delimited by a whitespace.  
+**Note:** Use this in an arg-parsing loop.
+
+This is a practical way of parsing args in a loop. It returns args until none are left, then returning `NULL`. 
+
+#### `uint8_t jes_job_is_arg(char* arg, const char* name)`
+> **Brief:** Check if two args are the same.  
+**Param:** arg Input arg from [`jes_job_get_args()`](#char-jes_job_get_argsvoid) or [`jes_job_arg_next()`](#char-jes_job_arg_nextvoid)  
+**Param:** name Name of arg to compare.  
+**Return:** 1 if matching, 0 if not.  
+**Note:** Use this in an arg-parsing loop.
+
+This function exists to check args against each other.
+
 #### `jes_err_t jes_job_set_param(void* p)`
 > **Brief:** Set the field `optional` of the job.  
 `p`: Arbitrary reference to parameter.  
@@ -130,6 +150,28 @@ In most use-cases, you might pass the reference to a struct to this parameter, b
 **Returns:** Pointer to `optional` field of the job.  
 
 Use this function to retrieve whatever you put into the `optional` field in your job with [`jes_job_set_param()`](#jes_err_t-jes_job_set_paramvoid-p). Be careful, this value might be `NULL` if you never called `jes_job_set_param()` with anything other than `NULL`.
+
+#### `jes_err_t jes_error_get(char* job_name)`
+> **Brief:** Get the field `error` of a given job.  
+**Param:** job_name Name of the job.  
+**Return:** Stored error.
+
+Call this function to get the last error that occured in a job. An error can be set by an illegal run-time operation that the core caught or a custom error caused by [`jes_throw_error()`](#void-jes_throw_errorjes_err_t-e).
+
+#### `jes_err_t jes_error_get_any(void)`
+> **Brief:** Get the first error that of all jobs.  
+**Return:** Error of first job that has one.  
+**Note:** Returns `e_err_no_err` in case that every job is error-free.  
+**Note:** Use this function to quickly spot if the program is error free.
+
+This function will iterate over all registered jobs and return on the first associated error it finds. This function is useful for checking if all processes are running error free at a given point in time.
+
+#### `void jes_throw_error(jes_err_t e)`
+> **Brief:** Throw an error that is registered in the core.  
+**Param:** e Error to throw.  
+**Note:** This is useful to let other jobs or the core know when a job exits based on a user condition.
+
+With this function an error can be thrown manually in a user program if a given condition is met. This will then set the [`error`](Backend-Documentation.md#error) field of the evoking job.
 
 #### `void jes_notify_job(const char* name, void* notification)`
 > **Brief:** Notify a job with an optional message.  
