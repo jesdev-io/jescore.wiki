@@ -61,7 +61,7 @@ Now that you know your devices port, you can check if `jescore` is running prope
 [jescore]:
 name        handle      memory  prio    loop    instances   error
 job1        <addr>      <mem>   <prio>  1       1           0
-job2        <addr>      <mem>   <prio>  0       0           0
+job2        0           <mem>   <prio>  0       0           0
 ```
 This tells you that `jescore` is running and your application as well. As expected, `job1` is a loop with an active instance. `job2` is not a loop and will only receive an instance when activated.
 
