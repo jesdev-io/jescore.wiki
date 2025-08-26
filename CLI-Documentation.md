@@ -5,7 +5,7 @@
 Extra arguments can of course be specified. These will be passed as-is to the job that will be executed and can be retrieved with `jes_job_get_args().`The delimiting character for job name and subsequent arguments is a whitespace.
 
 ## How does `jescore` know my MCU?
-Usually, your device has many physical or virtual serial connections. Yet somehow `jescore` recognizes your MCU like the ESP32. This is because the `jescore-cli` looks for registered **vendor IDs** and **product IDs**, identifiers for USB connections. `jescore-cli` does not actually know all MCUs, just the ones manually added to `KNOWN_HOSTS` in `common.py`. This list will be expanded as `jescore` grows.
+Usually, your device has many physical or virtual serial connections. Yet somehow `jescore` recognizes your MCU like the ESP32. This is because the `jescore-cli` looks for registered **vendor IDs** and **product IDs**, identifiers for USB connections. `jescore-cli` does not actually know all MCUs, just the ones manually added to `KNOWN_HOSTS` in [`common.py`](../jescore_cli/jescore_cli/common.py). This list will be expanded as `jescore` grows.
 
 # Setup
 The CLI requires a client machine (your PC or any machine that can run either python or a serial terminal emulator) and your MCU to be connected via the serial line. For most dev-boards, this is integrated into the normal USB connection used for power and flashing. If you have an off-the-shelf dev-board connected to your PC right now, there is a 90% chance that your hardware setup is ready for `jescore`.
@@ -22,19 +22,19 @@ pip install jescore/jescore_cli
 You can now call `jescore -h` for help on the client side or `jescore help` for help on the MCU side if it runs a program that contains `jes_init()`.
 
 The `python` side of the CLI only has 4 arguments:
-|-h|-p|-b|-d|
-|-|-|-|-|
-|Standard `-h` output of `argparse`|Followed by port such as `COM5` or `/dev/ttyACM0`|Followed by baudrate (needs to match MCU)|Discover `jescore` compatible devices and their port|
+|-h|-p|-b|-d|-l|
+|-|-|-|-|-|
+|Standard `-h` output of `argparse`|Followed by port such as `COM5` or `/dev/ttyACM0`|Followed by baudrate (needs to match MCU)|Discover `jescore` compatible devices and their port|Open a UART stream and print show continous MCU output|
 
 ### Global installation
 I use `jescore` for many projects and therefore want it globally. This way I can just run `jescore` from any terminal on my machine. You can achieve the same with `pipx` or a forced `pip` installation (not recommended). Install `pipx` and run `pipx install jescore/jescore_cli`. The CLI can now be accessed from any terminal. The CLI only depends on one installable package, which is `pyserial`. For this reason, I deem it to be ok to install it globally.
 
 ## Option #2: Inline UART comms
-In the end, all the `jescore` CLI uses is a UART TX and RX line. This means that you can omit the [python based CLI](#option-1-jescore-cli) if you know what you are doing. For example, you can use the terminal emulator **PuTTY** to open the serial stream directly. `jescore` will still respond if you configure your terminal emulator to send **and** receive messages and do such in a manner that it behaves like a local terminal (e.g., messages are sent on `enter`, not after every keystroke). You could even hook up another MCU to control the other. All it takes is the UART line and some string parsing. The python wrapper is evoked by writing `jescore <cmd>`, which does not apply to the version with the direct UART connection. Here, you just send `<cmd>`, which is the name of a job you registered in the MCU code. To reiterate, this is two different pairs of shoes: a direct connection is a "stream", meaning that new prints from the MCU will show up in real time on the emulator. This is not the same as the python wrapper calling for a response, which of course will only happen if a command is sent first. **Support for a python based open UART stream is planned.**
+In the end, all the `jescore` CLI uses is a UART TX and RX line. This means that you can omit the [python based CLI](#option-1-jescore-cli) if you know what you are doing. For example, you can use the terminal emulator **PuTTY** to open the serial stream directly. `jescore` will still respond if you configure your terminal emulator to send **and** receive messages and do such in a manner that it behaves like a local terminal (e.g., messages are sent on `enter`, not after every keystroke). You could even hook up another MCU to control the other. All it takes is the UART line and some string parsing. The python wrapper is evoked by writing `jescore <cmd>`, which does not apply to the version with the direct UART connection. Here, you just send `<cmd>`, which is the name of a job you registered in the MCU code. To reiterate, this is two different pairs of shoes: a direct connection is a "stream", meaning that new prints from the MCU will show up in real time on the emulator. This is not the same as the python wrapper calling for a response, which of course will only happen if a command is sent first. If you need a UART stream but would also like the python CLI, refer to [program interaction](#interact-with-your-program). 
 
 # Usage
 > Expected command shapes:  
-> `jescore <job_name> [args]` (with `jescore-cli`)
+> `jescore <job_name> [args]` (with `jescore-cli`)  
 > `<job_name> [args]` (with direct UART comms)
 
 ### Built-in jobs:
@@ -45,6 +45,30 @@ In the end, all the `jescore` CLI uses is a UART TX and RX line. This means that
 |`echo`||reprint anything after echo (may not exceed `MAX_JOB_ARGS_BYTE`)|
 
 These jobs can be found in `base_jobs.h`. They are part of `jescore` and always present. Calling `stats -aa` lists even more jobs, but these are part of the core and you should not interact with them. Refer to the [backend documentation](Backend-Documentation.md).
+
+# Example Workflow (`jescore-cli`)
+## Discover the device
+You flashed a project with `jescore` and registered the jobs `job1` and `job2`. Let's assume that `job1` is a loop that does not take arguments but prints a status every second and `job2` is a worker that can take arguments. You can now run `jescore -d` in your terminal to discover the port that the MCU is connected to. If only one is found, the CLI will always select that one. To view the discovery process, you can run `jescore -d -v` which will enable verbose output of the scanning process. 
+```bash
+# example output for a connected STM32 Nucleo Board
+$ jescore -d
+ST LINK V3(VID:PID=0483:374E) on port ttyACM0
+```
+
+## Check health of `jescore`
+Now that you know your devices port, you can check if `jescore` is running properly. If you run `jescore -p <myport> stats` you will get
+```bash
+[jescore]:
+name        handle      memory  prio    loop    instances   error
+job1        <addr>      <mem>   <prio>  1       1           0
+job2        <addr>      <mem>   <prio>  0       0           0
+```
+This tells you that `jescore` is running and your application as well. As expected, `job1` is a loop with an active instance. `job2` is not a loop and will only receive an instance when activated.
+
+## Interact with your program
+As stated, `job1` is a loop that prints every second. How can we observe this output? To view everything the MCU prints, use `jescore -l`, which listens on the given or detected port and prints everything that it receives. You should see a new message from your controller every second. Use `Ctrl+C` to exit this stream.
+
+You can also interact with `job2` by giving it a command that [you implemented](API-Documentation.md#jes_err_t-jes_register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop). If you now write `jescore job2 update`, `job2` will receive the argument `update`, which can be handled accordingly. If you defined a print statement in that job, you will then see it on screen as response, for example `Updated job2!`.
 
 # Extras
 
