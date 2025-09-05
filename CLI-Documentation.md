@@ -40,11 +40,12 @@ In the end, all the `jescore` CLI uses is a UART TX and RX line. This means that
 ### Built-in jobs:
 |Name|Args|Purpose|
 |-|-|-|
-|`help`||print all callable jobs|
+|`help`||Print all callable jobs|
 |`stats`|`-a`, `-aa`|Show specs of jobs such as memory, priority and state. `-a` sets the hierarchy level (user-base-core)|
-|`echo`||reprint anything after echo (may not exceed `MAX_JOB_ARGS_BYTE`)|
+|`echo`||Reprint anything after echo (may not exceed `MAX_JOB_ARGS_BYTE`)|
+|`logp`||If `JES_LOG_LEN` is left unmodified or greater than 0, this command will list a log of `JES_LOG_LEN` runtime core interactions in chronological order with system time.|
 
-These jobs can be found in `base_jobs.h`. They are part of `jescore` and always present. Calling `stats -aa` lists even more jobs, but these are part of the core and you should not interact with them. Refer to the [backend documentation](Backend-Documentation.md).
+These jobs can be found in `base_jobs.h` and `core.h`. They are part of `jescore` and always present. Calling `stats -aa` lists even more jobs, but these are part of the core and you should not interact with them. Refer to the [backend documentation](Backend-Documentation.md).
 
 # Example Workflow (`jescore-cli`)
 ## Discover the device
@@ -63,12 +64,33 @@ name        handle      memory  prio    loop    instances   error
 job1        <addr>      <mem>   <prio>  1       1           0
 job2        0           <mem>   <prio>  0       0           0
 ```
-This tells you that `jescore` is running and your application as well. As expected, `job1` is a loop with an active instance. `job2` is not a loop and will only receive an instance when activated.
+This tells you that `jescore` is running and your application as well. As expected, `job1` is a loop with an active instance. `job2` is not a loop and will only receive an instance when activated. Both of these jobs will be printed in green; this means that they are yours, or more generally, **user** jobs.
 
 ## Interact with your program
 As stated, `job1` is a loop that prints every second. How can we observe this output? To view everything the MCU prints, use `jescore -l`, which listens on the given or detected port and prints everything that it receives. You should see a new message from your controller every second. Use `Ctrl+C` to exit this stream.
 
 You can also interact with `job2` by giving it a command that [you implemented](API-Documentation.md#jes_err_t-jes_register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop). If you now write `jescore job2 update`, `job2` will receive the argument `update`, which can be handled accordingly. If you defined a print statement in that job, you will then see it on screen as response, for example `Updated job2!`.
+
+## See the log of your program
+`jescore` saves an amount of core interactions as runtime log that you can observe. Write `jescore logp` to print the current log. It will yield this output:
+
+```bash
+[jescore]:	
+systime (ms) type	     name		instances	error	args
+(0000000000) rgistr:	 logp		0		    0	
+(0000000000) rgistr:	 cliserver  0		    0	
+(0000000000) rgistr:	 echo		0		    0	
+(0000000000) rgistr:	 help		0		    0	
+(0000000000) rgistr:	 stats		0		    0	
+(0000000000) rgistr:	 job1		0		    0	
+(0000000000) rgistr:	 job2		0		    0
+(0000000001) launch:	 job1		1		    0
+(0000002170) launch:	 job2		1		    0	    update
+(0000004150) launch:	 logp		0		    0
+```
+
+In this log you can see the chronological order of job registrations and launches. In this case, `job1` was launched at boot and `job2` was launched after 2.1 seconds of runtime with the argument `update`. Finally, the log print was evoked after 4.1 seconds.
+
 
 # Extras
 
