@@ -244,3 +244,6 @@ This will of course cause every `job_struct_t` to become bigger.
 
 ### `MAX_JOB_ARGS_LEN_BYTE`
 Similar to `MAX_JOB_NAME_LEN_BYTE` you can change `MAX_JOB_ARGS_LEN_BYTE`. This is also a character buffer which holds arguments in string format. Both the [`jes_job_set_args()`](#jes_err_t-jes_job_set_argschar-s) and [`jes_job_get_args()`](#char-jes_job_get_argsvoid) use this buffer as well as any usage of the CLI.
+
+### `JES_LOG_LEN`
+`jescore` logs core interactions during runtime. The log exists in RAM and is as long as `JES_LOG_LEN`, which by default is set to 8. You can override this macro by passing `-DJES_LOG_LEN=16` to your build flags. Keep in mind that this will use extra memory. If you set `JES_LOG_LEN` to 0, logging will be disabled entirely. 
