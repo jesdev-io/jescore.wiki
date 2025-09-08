@@ -44,7 +44,7 @@ Now you can control your embedded system from your PC!
 ![jescore_blink](https://github.com/user-attachments/assets/d180d1a6-2823-451f-9092-45aa2639c013)
 
 # CLI-driven FSM
-Some systems operate purely on asynchronous input, such as a user action. Polling for an input that may occur once per day but is sampled every second is very inefficient. For this reason, interrupts can help to determine an asynchronous action and to activate the system whenever it is accessed and only then. `jescore` is no different. In this example, using the CLI triggers an UART interrupt which is then piped to `jescore`. This is a simple version of the classic "garage door" example, whereby the user requests one of to actions that co-depend on each other. Here, the action performed by a motor is reprsented by a fading LED. While the LED is changing its status, the process is blocked. Call `jescore lights on` to see the LED fade on. This example is also available at `example_fsm_cli.cpp`.
+Some systems operate purely on asynchronous input, such as a user action. Polling for an input that may occur once per day but is sampled every second is very inefficient. For this reason, interrupts can help to determine an asynchronous action and to activate the system whenever it is accessed and only then. `jescore` is no different. In this example, using the CLI triggers an UART interrupt which is then piped to `jescore`. This is a simple version of the classic "garage door" example, whereby the user requests one of two actions that co-depend on each other. Here, the action performed by a motor is reprsented by a fading LED. While the LED is changing its status, the process is blocked. Call `jescore lights on` to see the LED fade on. This example is also available at `example_fsm_cli.cpp`.
 
 ```c++
 #include <Arduino.h>
@@ -115,8 +115,63 @@ void loop() {
 }
 ```
 
-# Synchronous sampler with asynchronous user input
-TBD
+# Synchronous job with asynchronous user input
+More common on embedded systems, a synchronous conversion job of analog input or output data with equal time steps between them requires strict timing. This timing usually means that the job performing this action can't "wait" or poll for user input, as that would violate its timing restrictions. In such a case, `jescore` can be used to steer a **synchronous** job with an **asynchronous** one that interact via a shared resource. This example demonstrates how the classic **blinky** sketch can be modified in terms of its blinking speed by the user. Use `jescore switch 500` to set the blinking rate to 500 ms. This example is also available at `example_sync_async.cpp`.
+```c++
+#include <Arduino.h>
+#include "jescore.h"
+#include <inttypes.h>
+
+#define LED_PIN 5
+
+static uint32_t blink_pause = 1000;
+
+void blink_forever(void* p){
+    /*
+    This function is a placeholder for a  "time critical" loop 
+    that does not have the capability of sampling user input. 
+    This is the "sync"-job that we want to steer with the "async"-
+    job. This job is an infinite, synchronous loop.
+    */
+    while(1){
+        digitalWrite(LED_PIN, 1);
+        jes_delay_job_ms(blink_pause);
+        digitalWrite(LED_PIN, 0);
+        jes_delay_job_ms(blink_pause);
+    }
+}
+
+void blink_switch(void* p){
+    /*
+    This function handles "async" user input and applies it to
+    the time critical job. In this very simple example, the shared
+    resource is a single uint32_t variable "blink_pause". This job
+    handles asynchronous user input and then exits.
+    */
+    char* arg = jes_job_arg_next();
+    if(!arg){
+        uart_unif_write("Usage: switch <time in ms>\r\n");
+        return;
+    }
+    while(arg != NULL){
+        blink_pause = atoi(arg);
+        uart_unif_writef("Blink rate set to %s ms\n\r", arg);
+        arg = jes_job_arg_next();
+    }
+}
+
+void setup() {
+    jes_init();
+    pinMode(LED_PIN, OUTPUT);
+    jes_register_job("switch", 2048, 1, blink_switch, false);
+    jes_register_and_launch_job("blink", 2048, 1, blink_forever, true);
+}
+
+void loop() {
+    // nothing to do here!
+    // call `jescore switch <time in ms>` to see the LED change blink speed
+}
+```
 
 # Advanced unit testing
 TBD
