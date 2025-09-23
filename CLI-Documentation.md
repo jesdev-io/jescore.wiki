@@ -44,6 +44,7 @@ In the end, all the `jescore` CLI uses is a UART TX and RX line. This means that
 |`stats`|`-a`, `-aa`|Show specs of jobs such as memory, priority and state. `-a` sets the hierarchy level (user-base-core)|
 |`echo`||Reprint anything after echo (may not exceed `MAX_JOB_ARGS_BYTE`)|
 |`logp`||If `JES_LOG_LEN` is left unmodified or greater than 0, this command will list a log of `JES_LOG_LEN` runtime core interactions in chronological order with system time.|
+|`bench`|`[job]`|Bench retrieves the time in milliseconds it takes for your specified jo to run. The job needs to be executed once before that call, so the timings can be set. Loop jobs are not benchmarked. You need to implement these yourself by including `__job_set_timing_begin()` and `__job_set_timing_begin()` in your loop code.
 
 These jobs can be found in `base_jobs.h` and `core.h`. They are part of `jescore` and always present. Calling `stats -aa` lists even more jobs, but these are part of the core and you should not interact with them. Refer to the [backend documentation](Backend-Documentation.md).
 
@@ -91,6 +92,12 @@ systime (ms) type	     name		instances	error	args
 
 In this log you can see the chronological order of job registrations and launches. In this case, `job1` was launched at boot and `job2` was launched after 2.1 seconds of runtime with the argument `update`. Finally, the log print was evoked after 4.1 seconds.
 
+## Benchmark your jobs
+When you run a job that is not a loop, its execution time is logged. With this, you can now check how long it takes for your job to compute. For example, the `job2` job can be benchmarked with `jescore bench job2`:
+```bash
+[jescore]:	
+Roundtrip time (logp) = [ 6 ] ms
+```
 
 # Extras
 
