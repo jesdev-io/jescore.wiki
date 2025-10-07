@@ -15,6 +15,8 @@ typedef struct job_struct_t{
     void* param;
     jes_err_t error;
     QueueHandle_t notif_queue;
+    uint32_t timing_begin;
+    uint32_t timing_end;
     struct job_struct_t* pn;
 }job_struct_t;
 ```
@@ -58,6 +60,12 @@ Anything called by the API functions will have the `e_origin_api` role, anything
 This is the content of the optional `param` content, see [`jes_job_set_param()`](https://github.com/jake-is-ESD-protected/jescore/wiki/API-Documentation#jes_err_t-jes_job_set_paramvoid-p).
 ##### `error`
 If a system error occurs in the job that can be caught by `jescore`, the job will be cancelled and the error will be stored here. This is helpful for tracing issues.
+##### `notif_queue`
+Unused.
+##### `timing_begin`
+Timestamp for the beginning of a job execution. This can be used for benchmarking.
+##### `timing_end`
+Timestamp for the end of a job execution. This can be used for benchmarking.
 ##### `pn`
 Now for the coolest thing: Job-structs themselves are arranged in a **linked list**. As soon as you register them, they become a member of the list, which gives `jescore` the ability to create a **journal** of the specified jobs. You can search through this journal and get every job, status, resource... Whatever you wish to get. If this reminds you somewhat of system-daemons on Linux, then I have reached my goal!
 
