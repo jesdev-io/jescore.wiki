@@ -21,10 +21,10 @@ pip install jescore/jescore_cli
 ```
 You can now call `jescore -h` for help on the client side or `jescore help` for help on the MCU side if it runs a program that contains `jes_init()`.
 
-The `python` side of the CLI only has 4 arguments:
-|-h|-p|-b|-d|-l|
-|-|-|-|-|-|
-|Standard `-h` output of `argparse`|Followed by port such as `COM5` or `/dev/ttyACM0`|Followed by baudrate (needs to match MCU)|Discover `jescore` compatible devices and their port|Open a UART stream and print show continous MCU output|
+The `python` side of the CLI only has 6 arguments:
+|-h|-p|-b|-d|-l|--inline|
+|-|-|-|-|-|-|
+|Standard `-h` output of `argparse`|Followed by port such as `COM5` or `/dev/ttyACM0`|Followed by baudrate (needs to match MCU)|Discover `jescore` compatible devices and their port|Open a UART stream and print show continous MCU output|Extra flag for `-l` flag to print received output into the same line|
 
 ### Global installation
 I use `jescore` for many projects and therefore want it globally. This way I can just run `jescore` from any terminal on my machine. You can achieve the same with `pipx` or a forced `pip` installation (not recommended). Install `pipx` and run `pipx install jescore/jescore_cli`. The CLI can now be accessed from any terminal. The CLI only depends on one installable package, which is `pyserial`. For this reason, I deem it to be ok to install it globally.
@@ -44,7 +44,7 @@ In the end, all the `jescore` CLI uses is a UART TX and RX line. This means that
 |`stats`|`-a`, `-aa`|Show specs of jobs such as memory, priority and state. `-a` sets the hierarchy level (user-base-core)|
 |`echo`||Reprint anything after echo (may not exceed `MAX_JOB_ARGS_BYTE`)|
 |`logp`||If `JES_LOG_LEN` is left unmodified or greater than 0, this command will list a log of `JES_LOG_LEN` runtime core interactions in chronological order with system time.|
-|`bench`|`[job]`|Bench retrieves the time in milliseconds it takes for your specified jo to run. The job needs to be executed once before that call, so the timings can be set. Loop jobs are not benchmarked. You need to implement these yourself by including `__job_set_timing_begin()` and `__job_set_timing_begin()` in your loop code.
+|`bench`|`<job>`|Prints the roundtrip time of a job in ms, useful for benchmarking. **Attention!** It only does so for jobs that **a.** are not loops and **b.** have been called at least once before by the API or CLI. To set timing marks in a user loop, use `__job_set_timing_begin()` and `__job_set_timing_end()` from the backend `job_driver.h`!|
 
 These jobs can be found in `base_jobs.h` and `core.h`. They are part of `jescore` and always present. Calling `stats -aa` lists even more jobs, but these are part of the core and you should not interact with them. Refer to the [backend documentation](Backend-Documentation.md).
 
