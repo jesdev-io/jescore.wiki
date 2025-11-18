@@ -15,6 +15,7 @@ typedef struct job_struct_t{
     void* param;
     jes_err_t error;
     QueueHandle_t notif_queue;
+    SemaphoreHandle_t lock;
     uint32_t timing_begin;
     uint32_t timing_end;
     struct job_struct_t* pn;
@@ -56,12 +57,14 @@ typedef enum origin_t{
 }origin_t;
 ```
 Anything called by the API functions will have the `e_origin_api` role, anything called by the CLI `e_origin_cli` and so on.
-##### `optional`
-This is the content of the optional `param` content, see [`jes_job_set_param()`](https://github.com/jake-is-ESD-protected/jescore/wiki/API-Documentation#jes_err_t-jes_job_set_paramvoid-p).
+##### `param`
+This is the content of the optional `param`, see [`jes_job_set_param()`](https://github.com/jake-is-ESD-protected/jescore/wiki/API-Documentation#jes_err_t-jes_job_set_paramvoid-p).
 ##### `error`
 If a system error occurs in the job that can be caught by `jescore`, the job will be cancelled and the error will be stored here. This is helpful for tracing issues.
 ##### `notif_queue`
 Unused.
+##### `lock`
+Task semaphore handle for locking the job in multitasking context.
 ##### `timing_begin`
 Timestamp for the beginning of a job execution. This can be used for benchmarking.
 ##### `timing_end`
