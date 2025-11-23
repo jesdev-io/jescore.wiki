@@ -173,23 +173,25 @@ This function will iterate over all registered jobs and return on the first asso
 
 With this function an error can be thrown manually in a user program if a given condition is met. This will then set the [`error`](Backend-Documentation.md#error) field of the evoking job.
 
-#### `void jes_notify_job(const char* name, void* notification)`
+#### `jes_err_t jes_notify_job(const char* name, void* notification)`
 > **Brief:** Notify a job with an optional message.  
-`name`: Name of job which should be notified.  
-`notification`: Optional pointer to notification value.
+**Param:** `name`: Name of job which should be notified.
+**Param:** `notification`: Optional pointer to notification value.
+**Returns:** status, `e_err_no_err` if OK.
 
 Call this function to notify a different job. For a job to accept notifications, it has to be waiting for one, see [`jes_wait_for_notification()`](#void-jes_wait_for_notificationvoid). If you don't want to send a notification value, pass `NULL` to `notification`.
 
-#### `void jes_notify_job_ISR(const char* name, void* notification)`
+#### `jes_err_t jes_notify_job_ISR(const char* name, void* notification)`
 > **Brief:** Notify a job with an optional message.  
-`name`: Name of job which should be notified.  
-`notification`: Optional pointer to notification value.
+**Param:** `name`: Name of job which should be notified.
+**Param:** `notification`: Optional pointer to notification value.
+**Returns:** status, `e_err_no_err` if OK.
 
-Same as [`jes_notify_job()`](#void-jes_notify_jobconst-char-name-void-notification) but for interrupt service routines. Call this from within an interrupt.
+Same as [`jes_notify_job()`](#jes_err_t-jes_notify_jobconst-char-name-void-notification) but for interrupt service routines. Call this from within an interrupt.
 
 #### `void* jes_wait_for_notification(void)`
 > **Brief:** Wait for an incoming message.  
-**Returns:** Optional message pointer given in [`jes_notify_job()`](#void-jes_notify_jobconst-char-name-void-notification).
+**Returns:** Optional message pointer given in [`jes_notify_job()`](#jes_err_t-jes_notify_jobconst-char-name-void-notification).
 
 This stalls the calling task but is not blocking. The task is simply suspended from execution until a notification arrives. From there on, the task will resume, regardless of the contents of the optional return notification. However, it can be useful to tell the waiting task what to do next.
 
