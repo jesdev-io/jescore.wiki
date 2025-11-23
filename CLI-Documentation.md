@@ -1,3 +1,6 @@
+> [!IMPORTANT]  
+> The driver code for the Python-side CLI has moved to [its own repo](https://github.com/jesdev-io/jescorecli) and is no longer in the main repo.
+
 # About
 `jescore` is a CLI native system, even though it is run on an embedded system. The CLI is on a client machine to which the controller is connected to, for example during development. During that time, It makes a lot of sense to interact with the controller over the very same machine that flashed it. Using this CLI is not a must; but it helps during development, for cross-platform unit testing and stable UI design. The paradigm is simple: 
 >**Register a job under a name and that name will be CLI callable, executing the function when evoked.** 
