@@ -8,19 +8,19 @@
 Extra arguments can of course be specified. These will be passed as-is to the job that will be executed and can be retrieved with `jes_job_get_args().`The delimiting character for job name and subsequent arguments is a whitespace.
 
 ## How does `jescore` know my MCU?
-Usually, your device has many physical or virtual serial connections. Yet somehow `jescore` recognizes your MCU like the ESP32. This is because the `jescore-cli` looks for registered **vendor IDs** and **product IDs**, identifiers for USB connections. `jescore-cli` does not actually know all MCUs, just the ones manually added to `KNOWN_HOSTS` in [`common.py`](../jescore_cli/jescore_cli/common.py). This list will be expanded as `jescore` grows.
+Usually, your device has many physical or virtual serial connections. Yet somehow `jescore` recognizes your MCU like the ESP32. This is because the `jescore-cli` looks for registered **vendor IDs** and **product IDs**, identifiers for USB connections. `jescore-cli` does not actually know all MCUs, just the ones manually added to `KNOWN_HOSTS` in [`common.py`](https://github.com/jesdev-io/jescorecli/blob/main/jescorecli/common.py). This list will be expanded as `jescore` grows.
 
 # Setup
 The CLI requires a client machine (your PC or any machine that can run either python or a serial terminal emulator) and your MCU to be connected via the serial line. For most dev-boards, this is integrated into the normal USB connection used for power and flashing. If you have an off-the-shelf dev-board connected to your PC right now, there is a 90% chance that your hardware setup is ready for `jescore`.
-## Option #1: `jescore-cli`
-The repository of `jescore` contains a subfolder `jescore_cli`, which houses python wrappers for serial communications. It can be installed as a python package.
+## Option #1: `jescorecli`
+Check ot the repo [`jescorecli`](https://github.com/jesdev-io/jescorecli), which houses python wrappers for serial communications. It can be installed as a python package.
 
 ### `venv` installation
 Create a virtual python environment and install the CLI there.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install jescore/jescore_cli
+pip install git+https://github.com/jesdev-io/jescorecli.git
 ```
 You can now call `jescore -h` for help on the client side or `jescore help` for help on the MCU side if it runs a program that contains `jes_init()`.
 
@@ -30,7 +30,7 @@ The `python` side of the CLI only has 6 arguments:
 |Standard `-h` output of `argparse`|Followed by port such as `COM5` or `/dev/ttyACM0`|Followed by baudrate (needs to match MCU)|Discover `jescore` compatible devices and their port|Open a UART stream and print show continous MCU output|Extra flag for `-l` flag to print received output into the same line|
 
 ### Global installation
-I use `jescore` for many projects and therefore want it globally. This way I can just run `jescore` from any terminal on my machine. You can achieve the same with `pipx` or a forced `pip` installation (not recommended). Install `pipx` and run `pipx install jescore/jescore_cli`. The CLI can now be accessed from any terminal. The CLI only depends on one installable package, which is `pyserial`. For this reason, I deem it to be ok to install it globally.
+I use `jescore` for many projects and therefore want it globally. This way I can just run `jescore` from any terminal on my machine. You can achieve the same with `pipx` or a forced `pip` installation (not recommended). Install `pipx` and run `pipx install git+https://github.com/jesdev-io/jescorecli.git`. The CLI can now be accessed from any terminal. The CLI only depends on one installable package, which is `pyserial`. For this reason, I deem it to be ok to install it globally.
 
 ## Option #2: Inline UART comms
 In the end, all the `jescore` CLI uses is a UART TX and RX line. This means that you can omit the [python based CLI](#option-1-jescore-cli) if you know what you are doing. For example, you can use the terminal emulator **PuTTY** to open the serial stream directly. `jescore` will still respond if you configure your terminal emulator to send **and** receive messages and do such in a manner that it behaves like a local terminal (e.g., messages are sent on `enter`, not after every keystroke). You could even hook up another MCU to control the other. All it takes is the UART line and some string parsing. The python wrapper is evoked by writing `jescore <cmd>`, which does not apply to the version with the direct UART connection. Here, you just send `<cmd>`, which is the name of a job you registered in the MCU code. To reiterate, this is two different pairs of shoes: a direct connection is a "stream", meaning that new prints from the MCU will show up in real time on the emulator. This is not the same as the python wrapper calling for a response, which of course will only happen if a command is sent first. If you need a UART stream but would also like the python CLI, refer to [program interaction](#interact-with-your-program). 
@@ -51,7 +51,7 @@ In the end, all the `jescore` CLI uses is a UART TX and RX line. This means that
 
 These jobs can be found in `base_jobs.h` and `core.h`. They are part of `jescore` and always present. Calling `stats -aa` lists even more jobs, but these are part of the core and you should not interact with them. Refer to the [backend documentation](Backend-Documentation.md).
 
-# Example Workflow (`jescore-cli`)
+# Example Workflow (`jescorecli`)
 ## Discover the device
 You flashed a project with `jescore` and registered the jobs `job1` and `job2`. Let's assume that `job1` is a loop that does not take arguments but prints a status every second and `job2` is a worker that can take arguments. You can now run `jescore -d` in your terminal to discover the port that the MCU is connected to. If only one is found, the CLI will always select that one. To view the discovery process, you can run `jescore -d -v` which will enable verbose output of the scanning process. 
 ```bash
@@ -108,4 +108,4 @@ Roundtrip time (logp) = [ 6 ] ms
 If you installed `jescore-cli`, you can of course treat it like every other desktop program. This also means that you can create an alias for it if it suits your needs. On Linux, append `alias mycoolproject='jescore'` to the bottom of your `~/.bashrc` file. You can now call your registered jobs with `mycoolproject stats` and receive stats. *Having complete name rewrite to suit user's needs is planned but not implemented.*
 
 ## Change the baudrate of the firmware
-You can change the baudrate of the MCU side by defining the macro `CLI_BAUDRATE` with a desired baudrate. Be sure that your call with the python side CLI or a serial terminal then matches that baudrate.
+You can change the baudrate of the MCU side by defining the macro `CLI_BAUDRATE` with a desired baudrate. Be sure that your call with the python side CLI or a serial terminal then matches that baudrate. Default is 115200.
