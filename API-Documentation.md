@@ -230,6 +230,13 @@ typedef enum jes_err{
 
 # Macros
 
+### `jes_print(format, ...)`
+This is the `jescore`-specif print statement for formatted messages sent via UART. Why? Because `jescore` unifies printing for multiple platforms **without** the Arduino framework and it also adds some nice features, such as automatic prefix logging. If you call `jes_print("Hi!\n\r")` from within a job that you called "`job1`", the the print will appear as 
+```bash
+[job1]: Hi!
+```
+This is very useful for logging and message stream separation.
+
 ### `MAX_JOB_NAME_LEN_BYTE`
 This macro is used to allocate a character buffer in every job struct. The names of your jobs can never be longer than this, and [`jes_register_job()`](#jes_err_t-jes_register_jobconst-char-name-uint32_t-mem_size-uint8_t-priority-void-functionvoid-p-uint8_t-is_loop) will return `e_err_too_long` in such a case. You can overwrite the default value of 32 bytes by defining `MAX_JOB_NAME_LEN_BYTE` yourself:
 ```c
