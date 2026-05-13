@@ -22,3 +22,8 @@ The great thing about this name is that it can stand for "**J**'s **e**mbedded *
 
 # Disclaimer
 The software shown here is how **I like to structure my projects**. You might disagree with the way the code is structured. If you would like to try this code out as well, and you are not happy with certain features, you are very welcome to contribute. I keep this core updated to always reflect my current coding style for embedded systems.
+
+# Repository
+The main `jescore` repository is at: https://github.com/jesdev-io/jescore
+
+The Python CLI wrapper has moved to its own repository: https://github.com/jesdev-io/jescorecli
