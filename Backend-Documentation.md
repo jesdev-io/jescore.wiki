@@ -79,7 +79,12 @@ Now for the coolest thing: Job-structs themselves are arranged in a **linked lis
 `jescore` runs in C, that was my requirement. This means, no existing Arduino FW unifications. For this reason, I wrote my own small abstraction package for UART peripherals of the ESP32 and STM32 MCUs. The driver code for that can be found in `lib/unified/uart_unif.c`. This file abstracts the differences in UART peripheral config from all mentioned MCUs. It compiles differently according to the macros `BUILD_FOR_STM32` and `BUILD_FOR_ESP32`, which are set by the detection of the automatically selected platform. **Support for "generic" Arduino and AVR is planned.**
 
 ## Board support
+
+For a complete and up-to-date list of all supported boards and platforms, see the dedicated [Board Support](Board-Support.md) page.
+
 How a board is supported depends on its macro implementation in `include/board_parser.h`. Here, the hardware specific interfaces are hooked up to generic macros that then enable `jescore` and CLI support on the MCU. If the CLI is disabled, `jescore` just needs FreeRTOS. If the CLI is enabled, it needs access to the UART stream that is in some way connected to a client PC. This is different for various boards. You can add your own UART board support for these platforms.
+
+See [Adding Board Support](Board-Support.md#adding-board-support) for more verbose details on how to add a new board.
 
 ### For ESP32
 For the ESP32, this is straight forward, as the platform's UART peripheral shares ESP-IDF-framework code among the ESP32 families. If you want to use a custom UART on the ESP32, you only need to set the UART number, which is set in `BASE_UART`. Here's an example:
@@ -109,6 +114,8 @@ For the STM MCUs, this is more complicated. The following macros need to be set:
     #define USART_IRQn_NUM USART<num>_IRQn
 ```
 where `<num>` is the UART peripheral index (often index 2), `<port>` is the GPIO bank of the UART TX and RX `<pin>`s. `<AF num>` denotes the alternate function index and is specific to the MCU. If BUILD_PLATFORM_NAME is not set, it defaults to "STM32" without the specific family number.
+
+> **Note**: `uart_cfg.h` is only required for STM32 boards. For ESP32, the `JES_UART_CUSTOM` flag only requires defining `BASE_UART` (e.g., `-DBASE_UART=UART_NUM_1`), and no `uart_cfg.h` file is needed.
 
 You can define these macros in a file called `uart_cfg.h`, which you include in one of your source files and build process. If you then build with the flag `-DJES_UART_CUSTOM` or you define that macro in your main code, the file `uart_cfg.h` will be included. Here is an example:
 
