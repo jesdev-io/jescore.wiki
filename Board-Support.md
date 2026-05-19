@@ -45,7 +45,7 @@ The following boards have been tested and verified with `jescore`:
 
 **Status**: Supported with board-specific UART configurations
 
-STM32 support is more complex due to the wide variety of chip families and board layouts. `jescore` supports all STM32 families, but UART configuration must be provided for each specific board or family.
+STM32 support is more complex due to the wide variety of chip families and board layouts. `jescore` supports all STM32 families, but UART configuration must be provided for each specific board or family. Note that Cortex-M0 series (STM32F0, STM32L0, STM32G0, STM32C0) are not supported due to RAM constraints.
 
 #### Supported STM32 Families
 
