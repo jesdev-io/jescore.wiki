@@ -33,7 +33,7 @@ void blink(void* p){
 void setup() {
     jes_init();
     pinMode(LED_PIN, OUTPUT);
-    jes_register_and_launch_job("blink", 2048, 1, blink, 1);
+    jes_register_and_launch_job("blink", 2048, 1, blink, 1, 1);
 }
 
 void loop() {
@@ -44,7 +44,7 @@ Now you can control your embedded system from your PC!
 ![jescore_blink](https://github.com/user-attachments/assets/d180d1a6-2823-451f-9092-45aa2639c013)
 
 # CLI-driven FSM
-Some systems operate purely on asynchronous input, such as a user action. Polling for an input that may occur once per day but is sampled every second is very inefficient. For this reason, interrupts can help to determine an asynchronous action and to activate the system whenever it is accessed and only then. `jescore` is no different. In this example, using the CLI triggers an UART interrupt which is then piped to `jescore`. This is a simple version of the classic "garage door" example, whereby the user requests one of two actions that co-depend on each other. Here, the action performed by a motor is reprsented by a fading LED. While the LED is changing its status, the process is blocked. Call `jescore lights on` to see the LED fade on. This example is also available at `example_fsm_cli.cpp`.
+Some systems operate purely on asynchronous input, such as a user action. Polling for an input that may occur once per day but is sampled every second is very inefficient. For this reason, interrupts can help to determine an asynchronous action and to activate the system whenever it is accessed and only then. `jescore` is no different. In this example, using the CLI triggers an UART interrupt which is then piped to `jescore`. This is a simple version of the classic "garage door" example, whereby the user requests one of two actions that co-depend on each other. Here, the action performed by a motor is represented by a fading LED. While the LED is changing its status, the process is blocked. Call `jescore lights on` to see the LED fade on. This example is also available at `example_fsm_cli.cpp`.
 
 ```c++
 #include <Arduino.h>
@@ -60,7 +60,7 @@ void lights(void* p){
     /* 
     This function will be executed when the first word of your
     CLI command is "lights", as registered in line 60 below. All
-    other words that follow, such as "on" or "off" will pe passed
+    other words that follow, such as "on" or "off" will be passed
     as args to this job and can be retrieved as full string with
     jes_job_get_args().
     */
@@ -103,7 +103,7 @@ void lights(void* p){
 void setup() {
     jes_init();
     pinMode(LED_PIN, OUTPUT);
-    jes_register_job("lights", 2048, 1, lights, false);
+    jes_register_job("lights", 2048, 1, lights, 0, 1);
 }
 
 void loop() {
@@ -163,8 +163,8 @@ void blink_switch(void* p){
 void setup() {
     jes_init();
     pinMode(LED_PIN, OUTPUT);
-    jes_register_job("switch", 2048, 1, blink_switch, false);
-    jes_register_and_launch_job("blink", 2048, 1, blink_forever, true);
+    jes_register_job("switch", 2048, 1, blink_switch, 0, 1);
+    jes_register_and_launch_job("blink", 2048, 1, blink_forever, 1, 1);
 }
 
 void loop() {
@@ -172,6 +172,15 @@ void loop() {
     // call `jescore switch <time in ms>` to see the LED change blink speed
 }
 ```
+
+# STM32 Examples
+`jescore` also supports STM32 platforms. Here are examples for specific STM32 Nucleo boards:
+
+- `example_blink_stm32l476.c` - Blinky example for STM32L476 Nucleo
+- `example_blink_stm32g431.c` - Blinky example for STM32G431 Nucleo  
+- `example_blink_stm32h753.c` - Blinky example for STM32H753 Nucleo
+
+These examples demonstrate the same blinky functionality adapted for STM32 HAL with `jes_dispatch()` called from `main()`.
 
 # Advanced unit testing
 TBD
