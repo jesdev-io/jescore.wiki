@@ -10,7 +10,7 @@ Native CLI support enables easy cross-platform unit-testing. Using `pyserial` fo
 Ordered an expensive touchpad with a shipment time of 3 weeks? Would be a shame if you had to wait that long to resume programming your UI. With `jescore` you can define a job that reacts to an input call with arguments that abstract any information that your physical UI would later send. For example `press icon 1` could envoke a job of name `press` that executes exactly the same thing your display would do later. When it finally arrives, you just have to envoke `press icon 1` in the interrupt routine of your touch sensor. This makes UI-to-system coupling very shallow and simple and you can focus on building a cool looking UI without worrying about the boring backend stuff. 
 
 # Blinky
-Classic blinky example powered by `jescore`. Only this time, you can actually toggle the LED without any hardware. Simply [install the `jescore-cli`](CLI-Documentation.md#setup) and type `jescore blink` to toggle your controller from your PC like a big-boy OS via your keyboard. This example is also available at `example_blink.cpp`.
+Classic blinky example powered by `jescore`. Only this time, you can actually toggle the LED without any hardware. Simply [install `jescorecli`](CLI-Documentation#setup) and type `jescore blink` to toggle your controller from your PC like a big-boy OS via your keyboard. This example is also available at `example_blink.cpp`.
 ```c
 #include <Arduino.h>
 #include "jescore.h"
