@@ -41,7 +41,7 @@ Arguments in string format. This field can be set in 3 different ways:
 3. Calling [`jes_job_set_args()`](https://github.com/jesdev-io/jescore/wiki/API-Documentation#jes_err_t-jes_job_set_argschar-s). However, this can only be done by the calling job to the calling job.  
 These args can then be retrieved with [`jes_job_get_args()`](https://github.com/jesdev-io/jescore/wiki/API-Documentation#char-jes_job_get_argsvoid) from inside a job and be parsed accordingly. 
 ##### `is_loop`
-This is a boolean variable that the user has to set truthfully. The reason for this is CLI interaction. If a job is finite, its optional output (such as a processing message) can be printed, before the header of the CLI is reprinted, ending the transaction. If a job is infinite, ergo contains `while(1)`, the CLI would never return if this job were to be evoked. For this reason, the header is reprinted **before** the infinite job is evoked.
+This is a boolean variable that the user has to set truthfully. The reason for this is CLI interaction. If a job is finite, its optional output (such as a processing message) can be printed before the header of the CLI is reprinted, ending the transaction. If a job is infinite, ergo contains `while(1)`, the CLI would never return if this job were to be invoked. For this reason, the header is reprinted **before** the infinite job is invoked.
 ##### `is_singleton`
 This is a boolean variable that controls whether only one instance of this job can run at a time. If set to 1 (true), launching the job while it's already running will fail with `e_err_duplicate`. If set to 0 (false), multiple instances of the same job can run concurrently.
 ##### `instances`
@@ -80,11 +80,11 @@ Now for the coolest thing: Job-structs themselves are arranged in a **linked lis
 
 ## Board support
 
-For a complete and up-to-date list of all supported boards and platforms, see the dedicated [Board Support](Board-Support.md) page.
+For a complete and up-to-date list of all supported boards and platforms, see the dedicated [Board Support](Board-Support) page.
 
 How a board is supported depends on its macro implementation in `include/board_parser.h`. Here, the hardware specific interfaces are hooked up to generic macros that then enable `jescore` and CLI support on the MCU. If the CLI is disabled, `jescore` just needs FreeRTOS. If the CLI is enabled, it needs access to the UART stream that is in some way connected to a client PC. This is different for various boards. You can add your own UART board support for these platforms.
 
-See [Adding Board Support](Board-Support.md#adding-board-support) for more verbose details on how to add a new board.
+See [Adding Board Support](Board-Support#adding-board-support) for more verbose details on how to add a new board.
 
 ### For ESP32
 For the ESP32, this is straight forward, as the platform's UART peripheral shares ESP-IDF-framework code among the ESP32 families. If you want to use a custom UART on the ESP32, you only need to set the UART number, which is set in `BASE_UART`. Here's an example:
