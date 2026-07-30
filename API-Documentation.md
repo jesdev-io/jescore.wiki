@@ -191,7 +191,7 @@ This function will iterate over all registered jobs and return on the first asso
 **Param:** e Error to throw.  
 **Note:** This is useful to let other jobs or the core know when a job exits based on a user condition.
 
-With this function an error can be thrown manually in a user program if a given condition is met. This will then set the [`error`](Backend-Documentation.md#error) field of the evoking job.
+With this function an error can be thrown manually in a user program if a given condition is met. This will then set the [`error`](Backend-Documentation#error) field of the evoking job.
 
 ## Inter-Job Communication
 
