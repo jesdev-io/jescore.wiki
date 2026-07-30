@@ -199,6 +199,6 @@ If you need support for a board not listed here:
 
 ## See Also
 
-- [API Documentation](API-Documentation.md)
-- [Backend Documentation](Backend-Documentation.md)
-- [Examples](Examples.md)
+- [API Documentation](API-Documentation)
+- [Backend Documentation](Backend-Documentation)
+- [Examples](Examples)
