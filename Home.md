@@ -3,12 +3,12 @@ Welcome to the wiki for:
 **J's Embedded Systems Core: a convenient, dynamic and portable wrapper for FreeRTOS running on embedded systems with a central core unit that makes adding, debugging and abstracting new features easy.**
 
 # Navigation
-- [Board Support](Board-Support.md) - Complete list of supported platforms and boards
-- [API Documentation](API-Documentation.md)
-- [CLI Documentation](CLI-Documentation.md)
-- [Backend Documentation](Backend-Documentation.md)
-- [Examples](Examples.md)
-- [Limitations & Known Issues](Limitations-&-known-issues.md)
+- [Board Support](Board-Support) - Complete list of supported platforms and boards
+- [API Documentation](API-Documentation)
+- [CLI Documentation](CLI-Documentation)
+- [Backend Documentation](Backend-Documentation)
+- [Examples](Examples)
+- [Limitations & Known Issues](Limitations-&-known-issues)
 
 # About
 Want an **RTOS-driven**, **self-aware**, **dynamic**, **system daemon-like** and **user-centric** core with **native CLI support** for your embedded system? `jescore` does that: Run multiple jobs concurrently, check and control your system via CLI just like a big-boy OS and test your code like a pro by talking to your MCU directly.  
